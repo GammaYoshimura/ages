@@ -193,4 +193,11 @@
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+M2.01–M2.17 completados. `make test` y `scripts/ci.sh` pasan; `make ascii` dibuja el mapa ficticio y `make ascii-mover` aplica `MOVER` y muestra la unidad en el destino.
+
+Queda abierto para los milestones posteriores:
+
+- **P-10:** el original todavía no confirma 4 u 8 direcciones. El núcleo admite ambas como configuración y rechaza mover si falta una válida; no se fijó un valor por defecto.
+- **P-02:** el paso por otras unidades sigue con la política provisional que las bloquea.
+- **P-01:** los valores originales de terreno y movimiento continúan pendientes en `/data`; los tests y la demo usan únicamente fixtures ficticios.
+- El tablero isométrico y la partida web aún no están implementados. Siguen en M10 según el tramo prioritario de [11-roadmap.md](../11-roadmap.md#tramo-prioritario-del-prototipo-web).
