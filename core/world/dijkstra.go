@@ -41,6 +41,11 @@ func (queue *distanceQueue) Pop() any {
 
 // Dijkstra devuelve los costes mínimos desde el origen sin superar el presupuesto.
 func Dijkstra(grid Grid, start model.Pos, budget int, directions Directions) (map[model.Pos]int, error) {
+	return DijkstraWithPolicy(grid, start, budget, directions, DefaultPassPolicy)
+}
+
+// DijkstraWithPolicy calcula las distancias respetando la política de ocupación indicada.
+func DijkstraWithPolicy(grid Grid, start model.Pos, budget int, directions Directions, policy PassPolicy) (map[model.Pos]int, error) {
 	if !grid.InBounds(start) {
 		return nil, fmt.Errorf("origen fuera del mapa: %v", start)
 	}
@@ -60,7 +65,11 @@ func Dijkstra(grid Grid, start model.Pos, budget int, directions Directions) (ma
 			return nil, err
 		}
 		for _, next := range neighbors {
-			terrain := grid[next.Y][next.X].Terrain
+			tile := grid[next.Y][next.X]
+			if !policy.Allows(tile.Occupant) {
+				continue
+			}
+			terrain := tile.Terrain
 			if !terrain.Passable {
 				continue
 			}
