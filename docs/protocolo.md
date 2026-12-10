@@ -127,7 +127,7 @@ Las marcas de tiempo de este evento las calcula el servidor en UTC.
 ### `fin_partida`
 
 ```json
-{ "v": 0, "tipo": "fin_partida", "cuerpo": { "ganador": 1, "motivo": "condicion-ficticia-de-prueba" } }
+{ "v": 0, "tipo": "fin_partida", "cuerpo": { "ganador": 2, "motivo": "rendirse" } }
 ```
 
 ### `pong`

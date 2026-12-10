@@ -31,7 +31,7 @@ func RegisterCoreCommands(registry *Registry) error {
 			return nil, fmt.Errorf("decodificar comando: %w", err)
 		}
 		switch message.Command {
-		case "MOVER", "FINALIZAR_DIA":
+		case "MOVER", "FINALIZAR_DIA", "RENDIRSE":
 		default:
 			return nil, fmt.Errorf("comando no admitido: %q", message.Command)
 		}

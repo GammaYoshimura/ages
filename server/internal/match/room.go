@@ -107,6 +107,19 @@ func (room *Room) BroadcastEvents(ctx context.Context, emitted []events.Event) e
 		_ = write(ctx, message)
 	}
 	for _, emittedEvent := range emitted {
+		if emittedEvent.Type == events.MatchEnded {
+			if turnClock != nil {
+				turnClock.Stop()
+			}
+			endMessage, err := matchEndedEnvelope(emittedEvent)
+			if err != nil {
+				return err
+			}
+			for _, write := range subscribers {
+				_ = write(ctx, endMessage)
+			}
+			continue
+		}
 		if emittedEvent.Type != events.TurnChanged {
 			continue
 		}
