@@ -132,4 +132,4 @@ Los nombres del protocolo van en español; los valores concretos del juego son i
 
 - Cambios compatibles (campos opcionales nuevos): sin subir versión mayor.
 - Cambios incompatibles: sube `v`; el servidor responde `VERSION_NO_SOPORTADA` y cierra con el rango soportado.
-- Los ejemplos se guardarán como fixtures y se ejecutarán contra el servidor en M9.21.
+- Los ejemplos se ejecutan como fixtures del sobre v0 en M9.20; las consultas se ejercitan contra el servidor en M9.21.
