@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sync"
 	"time"
 
+	"edades/core/events"
 	"edades/core/model"
 	"github.com/coder/websocket"
 )
@@ -34,6 +36,14 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 			return
 		}
 		defer func() { _ = connection.CloseNow() }()
+		var writeMu sync.Mutex
+		writeMessage := func(ctx context.Context, payload []byte) error {
+			writeMu.Lock()
+			defer writeMu.Unlock()
+			return connection.Write(ctx, websocket.MessageText, payload)
+		}
+		unsubscribe := room.SubscribeEvents(writeMessage)
+		defer unsubscribe()
 		connection.SetReadLimit(limits.MaxMessageBytes)
 		windowStart := time.Now()
 		messages := 0
@@ -59,7 +69,7 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 				continue
 			}
 			if envelope.Type == "ping" {
-				if err := answerPing(request.Context(), connection, payload); err != nil {
+				if err := answerPing(request.Context(), connection, payload, writeMessage); err != nil {
 					return
 				}
 				continue
@@ -68,20 +78,27 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 				continue
 			}
 			ctx := withPlayerID(request.Context(), playerID)
-			var commandErr error
 			_, err = loop.Submit(ctx, func(context.Context) error {
-				_, commandErr = registry.Dispatch(ctx, room, envelope)
-				return commandErr
+				emitted, dispatchErr := registry.Dispatch(ctx, room, envelope)
+				if dispatchErr != nil {
+					return dispatchErr
+				}
+				var emittedEvents []events.Event
+				if err := json.Unmarshal(emitted, &emittedEvents); err != nil {
+					return fmt.Errorf("decodificar eventos emitidos: %w", err)
+				}
+				return room.BroadcastEvents(ctx, emittedEvents)
 			})
 			if err != nil {
 				var message CommandMessage
 				_ = json.Unmarshal(envelope.Body, &message)
 				encoded, encodeErr := CommandErrorEnvelope(message.CommandID, err)
 				if encodeErr == nil {
-					if writeErr := connection.Write(request.Context(), websocket.MessageText, encoded); writeErr != nil {
+					if writeErr := writeMessage(request.Context(), encoded); writeErr != nil {
 						return
 					}
 				}
+				continue
 			}
 		}
 	}), nil
@@ -125,7 +142,7 @@ func WebSocketHandlerWithLimits(limits ConnectionLimits) (http.Handler, error) {
 	}), nil
 }
 
-func answerPing(ctx context.Context, connection *websocket.Conn, payload []byte) error {
+func answerPing(ctx context.Context, connection *websocket.Conn, payload []byte, writeMessage ...func(context.Context, []byte) error) error {
 	envelope, err := DecodeEnvelope(payload)
 	if err != nil || envelope.Type != "ping" {
 		return nil
@@ -133,6 +150,9 @@ func answerPing(ctx context.Context, connection *websocket.Conn, payload []byte)
 	encoded, err := json.Marshal(Envelope{Version: ProtocolVersion, Type: "pong", Body: envelope.Body})
 	if err != nil {
 		return err
+	}
+	if len(writeMessage) > 0 {
+		return writeMessage[0](ctx, encoded)
 	}
 	return connection.Write(ctx, websocket.MessageText, encoded)
 }

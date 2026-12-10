@@ -1,6 +1,8 @@
 package match
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"sync"
@@ -18,9 +20,12 @@ type Seat struct {
 }
 
 type Room struct {
-	mu    sync.Mutex
-	game  *inMemoryMatch
-	seats []Seat
+	mu             sync.Mutex
+	game           *inMemoryMatch
+	seats          []Seat
+	sequence       uint64
+	nextSubscriber uint64
+	subscribers    map[uint64]func(context.Context, []byte) error
 }
 
 func NewRoom(state model.GameState, seatCount int) (*Room, error) {
@@ -31,7 +36,7 @@ func NewRoom(state model.GameState, seatCount int) (*Room, error) {
 	for index := range seats {
 		seats[index].Number = index
 	}
-	return &Room{game: &inMemoryMatch{state: state.Clone()}, seats: seats}, nil
+	return &Room{game: &inMemoryMatch{state: state.Clone()}, seats: seats, subscribers: make(map[uint64]func(context.Context, []byte) error)}, nil
 }
 
 func (room *Room) Game() Match {
@@ -40,6 +45,48 @@ func (room *Room) Game() Match {
 
 func (room *Room) apply(command rules.Command) ([]events.Event, error) {
 	return room.game.apply(command)
+}
+
+func (room *Room) SubscribeEvents(write func(context.Context, []byte) error) func() {
+	room.mu.Lock()
+	room.nextSubscriber++
+	subscriberID := room.nextSubscriber
+	room.subscribers[subscriberID] = write
+	room.mu.Unlock()
+	return func() {
+		room.mu.Lock()
+		delete(room.subscribers, subscriberID)
+		room.mu.Unlock()
+	}
+}
+
+func (room *Room) BroadcastEvents(ctx context.Context, emitted []events.Event) error {
+	if len(emitted) == 0 {
+		return nil
+	}
+	room.mu.Lock()
+	room.sequence++
+	sequence := room.sequence
+	subscribers := make([]func(context.Context, []byte) error, 0, len(room.subscribers))
+	for _, write := range room.subscribers {
+		subscribers = append(subscribers, write)
+	}
+	room.mu.Unlock()
+	body, err := json.Marshal(struct {
+		StateSequence uint64         `json:"seqEstado"`
+		Events        []events.Event `json:"eventos"`
+	}{StateSequence: sequence, Events: emitted})
+	if err != nil {
+		return err
+	}
+	message, err := json.Marshal(Envelope{Version: ProtocolVersion, Type: "eventos", Body: body})
+	if err != nil {
+		return err
+	}
+	for _, write := range subscribers {
+		_ = write(ctx, message)
+	}
+	return nil
 }
 
 func (room *Room) Seats() []Seat {

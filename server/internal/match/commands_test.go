@@ -3,6 +3,7 @@ package match_test
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -36,32 +37,67 @@ func TestProtocoloMover(t *testing.T) {
 	if err := match.RegisterCoreCommands(registry); err != nil {
 		t.Fatal(err)
 	}
-	handler, err := match.CommandWebSocketHandler(room, loop, 1, registry, match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5})
+	mux := http.NewServeMux()
+	limits := match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5}
+	playerOneHandler, err := match.CommandWebSocketHandler(room, loop, 1, registry, limits)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(handler)
+	playerTwoHandler, err := match.CommandWebSocketHandler(room, loop, 2, registry, limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux.Handle("/p1", playerOneHandler)
+	mux.Handle("/p2", playerTwoHandler)
+	server := httptest.NewServer(mux)
 	defer server.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	connection, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http"), nil)
+	connectionOne, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http")+"/p1", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = connection.CloseNow() }()
-	if err := connection.Write(ctx, websocket.MessageText, []byte(`{"v":0,"tipo":"comando","cuerpo":{"idComando":"c-1","seq":1,"comando":"MOVER","idUnidad":1,"destino":{"x":2,"y":0}}}`)); err != nil {
-		t.Fatal(err)
-	}
-	if err := connection.Write(ctx, websocket.MessageText, []byte(`{"v":0,"tipo":"ping","cuerpo":{"marca":"sync"}}`)); err != nil {
-		t.Fatal(err)
-	}
-	_, payload, err := connection.Read(ctx)
+	defer func() { _ = connectionOne.CloseNow() }()
+	connectionTwo, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http")+"/p2", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	response, err := match.DecodeEnvelope(payload)
-	if err != nil || response.Type != "pong" {
-		t.Fatalf("respuesta de sincronización = %+v, error %v", response, err)
+	defer func() { _ = connectionTwo.CloseNow() }()
+	if err := connectionTwo.Write(ctx, websocket.MessageText, []byte(`{"v":0,"tipo":"ping","cuerpo":{"marca":"ready"}}`)); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := connectionTwo.Read(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := connectionOne.Write(ctx, websocket.MessageText, []byte(`{"v":0,"tipo":"comando","cuerpo":{"idComando":"c-1","seq":1,"comando":"MOVER","idUnidad":1,"destino":{"x":2,"y":0}}}`)); err != nil {
+		t.Fatal(err)
+	}
+	_, firstPayload, err := connectionOne.Read(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, secondPayload, err := connectionTwo.Read(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(firstPayload) != string(secondPayload) {
+		t.Fatalf("los clientes recibieron eventos distintos: %s y %s", firstPayload, secondPayload)
+	}
+	eventMessage, err := match.DecodeEnvelope(firstPayload)
+	if err != nil || eventMessage.Type != "eventos" {
+		t.Fatalf("mensaje de difusión = %+v, error %v", eventMessage, err)
+	}
+	var batch struct {
+		Sequence uint64 `json:"seqEstado"`
+		Events   []struct {
+			Type string `json:"evento"`
+		} `json:"eventos"`
+	}
+	if err := json.Unmarshal(eventMessage.Body, &batch); err != nil {
+		t.Fatal(err)
+	}
+	if batch.Sequence != 1 || len(batch.Events) != 1 || batch.Events[0].Type != "UNIDAD_MOVIDA" {
+		t.Fatalf("lote difundido = %+v", batch)
 	}
 	got := room.Game().Snapshot()
 	if got.Units[1].Position != (model.Pos{X: 2}) || got.Units[1].MovementLeft != 0 {
@@ -69,8 +105,5 @@ func TestProtocoloMover(t *testing.T) {
 	}
 	if got.Players[0].LastSequence == nil || *got.Players[0].LastSequence != 1 {
 		t.Fatalf("secuencia no persistida: %+v", got.Players[0].LastSequence)
-	}
-	if _, err := json.Marshal(got); err != nil {
-		t.Fatal(err)
 	}
 }
