@@ -66,7 +66,13 @@ func DijkstraWithPolicy(grid Grid, start model.Pos, budget int, directions Direc
 		}
 		for _, next := range neighbors {
 			tile := grid[next.Y][next.X]
-			if !policy.Allows(tile.Occupant) {
+			switch tile.Occupant.Kind {
+			case model.OccupantNone:
+			case model.OccupantUnit:
+				if !policy.Allows(tile.Occupant) {
+					continue
+				}
+			default:
 				continue
 			}
 			terrain := tile.Terrain
