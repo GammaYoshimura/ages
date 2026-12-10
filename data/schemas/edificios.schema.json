@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["completo", "edificios"],
+  "additionalProperties": false,
+  "properties": {
+    "completo": { "type": "boolean" },
+    "edificios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "vida", "huella"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "vida": { "type": ["integer", "null"], "minimum": 0 },
+          "huella": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "required": ["x", "y"],
+              "additionalProperties": false,
+              "properties": {
+                "x": { "type": "integer" },
+                "y": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

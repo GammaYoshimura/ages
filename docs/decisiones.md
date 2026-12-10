@@ -26,6 +26,7 @@ Fecha de todas las entradas: 2026-12-10. Las decisiones del propietario del orig
 | <a id="d-21"></a>D-21 | M0.02 incluía el directorio del cliente definitivo en la estructura inicial | Aplicar la decisión del propietario sobre el momento de incorporar esa estructura, en [02 §3](02-arquitectura.md#3-estructura-del-repositorio) | Completar el juego web primero |
 | <a id="d-22"></a>D-22 | La familia PCG admite distintas secuencias para una misma semilla | Usar la variante y el flujo aprobados por el propietario en [M1.03](roadmap/M01-nucleo-de-datos.md#m103--rng-con-semilla-implementación-propia) | Fijar una secuencia reproducible y comprobable contra la referencia |
 | <a id="d-23"></a>D-23 | El roadmap requiere instantáneas versionadas y no especifica la codificación | Usar el formato aprobado por el propietario en [04 §4.1](04-datos-y-base-de-datos.md#41-estado-de-la-partida) | Facilitar la inspección de partidas guardadas y su restauración determinista |
+| <a id="d-24"></a>D-24 | La matriz de ventajas necesita convivir con el indicador de pendientes de los catálogos | Aplicar la estructura común de [04 §4.5](04-datos-y-base-de-datos.md#45-archivos-de-data-y-política-de-pendientes) y la matriz descrita en [03 §7.2](03-reglas-del-juego.md#72-combate) | Validar todos los catálogos con el mismo indicador y preservar la estructura atacante-defensor |
 
 ## Propuestas a confirmar por el propietario
 

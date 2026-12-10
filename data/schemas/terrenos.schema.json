@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["completo", "terrenos"],
+  "additionalProperties": false,
+  "properties": {
+    "completo": { "type": "boolean" },
+    "terrenos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "costeMovimiento", "transitable", "bonusDefensa"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "costeMovimiento": { "type": ["integer", "null"], "minimum": 0 },
+          "transitable": { "type": ["boolean", "null"] },
+          "bonusDefensa": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}

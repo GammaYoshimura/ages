@@ -56,7 +56,7 @@ Reglas generales:
 - **Factor aleatorio** con el RNG con semilla; rango exacto **[COMPLETAR]**.
 - Rango, contraataque y flanqueo **[COMPLETAR]**.
 - La unidad sin vida se elimina, se libera su casilla y se emite el evento.
-- Tabla de ventajas en `/data/ventajas.json`: `{ atacante: { defensor: multiplicador } }`.
+- Tabla de ventajas en el campo `ventajas` de `/data/ventajas.json`: `{ atacante: { defensor: multiplicador } }`.
 
 ### 7.3 Órdenes persistentes
 Una unidad puede recibir una orden que se repite cada turno hasta cambiarla o hasta que deje de ser posible: recolectar y depositar, construir hasta terminar, mantener posición. Se ejecutan al inicio del turno del dueño, antes de que corra el reloj, y generan eventos.

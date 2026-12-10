@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["completo", "unidades"],
+  "additionalProperties": false,
+  "properties": {
+    "completo": { "type": "boolean" },
+    "unidades": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "vida", "puntosMovimiento", "accionesPorTurno"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "vida": { "type": ["integer", "null"], "minimum": 0 },
+          "puntosMovimiento": { "type": ["integer", "null"], "minimum": 0 },
+          "accionesPorTurno": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    }
+  }
+}

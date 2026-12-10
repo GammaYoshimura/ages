@@ -34,6 +34,7 @@ Valores de cada tipo en `/data` como JSON **[COMPLETAR con el juego original]**,
 ### 4.5 Archivos de `/data` y política de pendientes
 
 - Archivos previstos: `terrenos.json`, `recursos.json`, `unidades.json`, `edificios.json`, `edades.json`, `tecnologias.json`, `ventajas.json` y `mapas/`, con sus esquemas en `data/schemas/`. Los nombres visibles viven en archivos de localización ([01 §13](01-vision-y-principios.md#13-ambientación-propia-y-propiedad-intelectual)).
+- Cada catálogo lleva `completo` y un campo de contenido con el nombre del archivo sin la extensión. Los esquemas usan [JSON Schema 2020-12](https://json-schema.org/draft/2020-12).
 - Mientras falten valores, los archivos llevan `"completo": false` y listas vacías o valores `null`. El validador acepta `null` en **modo desarrollo** (con aviso) y los rechaza en **modo release**. Los tests usan datos ficticios de `core/testdata`, nunca de `/data` ([D-13](decisiones.md#d-13)).
 
 ## 9. Base de datos (esquema inicial, PostgreSQL)
