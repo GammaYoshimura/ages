@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"edades/core/events"
 	"edades/core/model"
@@ -85,6 +86,18 @@ func (room *Room) BroadcastEvents(ctx context.Context, emitted []events.Event) e
 	}
 	for _, write := range subscribers {
 		_ = write(ctx, message)
+	}
+	for _, emittedEvent := range emitted {
+		if emittedEvent.Type != events.TurnChanged {
+			continue
+		}
+		turnMessage, err := turnChangeEnvelope(room.game.Snapshot(), time.Now().UTC())
+		if err != nil {
+			return err
+		}
+		for _, write := range subscribers {
+			_ = write(ctx, turnMessage)
+		}
 	}
 	return nil
 }
