@@ -1,7 +1,13 @@
-.PHONY: build test vet fmt clean
+ARM64_BINARY := bin/edades-server-linux-arm64
+
+.PHONY: build build-arm64 test vet fmt clean
 
 build:
 	go build ./...
+
+build-arm64:
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o $(ARM64_BINARY) ./server/cmd/edades-server
+	bash scripts/check-arm64.sh $(ARM64_BINARY)
 
 test:
 	go test ./...
@@ -14,3 +20,4 @@ fmt:
 
 clean:
 	go clean ./...
+	rm -f -- $(ARM64_BINARY)
