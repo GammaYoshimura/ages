@@ -1,0 +1,18 @@
+ages.albertosolar.me {
+	encode zstd gzip
+
+	handle /salud {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /ws {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		root * /srv/edades/client-web/dist
+		try_files {path} /index.html
+		file_server
+	}
+}

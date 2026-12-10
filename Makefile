@@ -1,6 +1,6 @@
 ARM64_BINARY := bin/edades-server-linux-arm64
 
-.PHONY: build build-arm64 test vet fmt lint check-core-pure hooks clean validate-data ascii ascii-mover
+.PHONY: build build-arm64 web test vet fmt lint check-core-pure hooks clean validate-data ascii ascii-mover
 
 build:
 	go build ./...
@@ -8,6 +8,10 @@ build:
 build-arm64:
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o $(ARM64_BINARY) ./server/cmd/edades-server
 	bash scripts/check-arm64.sh $(ARM64_BINARY)
+
+web:
+	npm --prefix client-web ci
+	npm --prefix client-web run build
 
 test:
 	go test ./...
