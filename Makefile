@@ -1,6 +1,6 @@
 ARM64_BINARY := bin/edades-server-linux-arm64
 
-.PHONY: build build-arm64 test vet fmt lint clean
+.PHONY: build build-arm64 test vet fmt lint check-core-pure clean
 
 build:
 	go build ./...
@@ -20,6 +20,9 @@ fmt:
 
 lint:
 	golangci-lint run ./...
+
+check-core-pure:
+	go test -count=1 -run '^TestCorePurity$$' ./core
 
 clean:
 	go clean ./...
