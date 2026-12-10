@@ -13,6 +13,7 @@ type Unit struct {
 	MaxHealth       int              `json:"vidaMaxima"`
 	MovementPerTurn int              `json:"puntosMovimiento"`
 	MovementLeft    int              `json:"movimientoRestante"`
+	ActionsPerTurn  int              `json:"accionesPorTurno"`
 	ActionsLeft     int              `json:"accionesRestantes"`
 	Order           *PersistentOrder `json:"ordenPersistente,omitempty"`
 	Inventory       map[string]int   `json:"inventario"`

@@ -74,6 +74,27 @@ func TestContadorDia(t *testing.T) {
 	})
 }
 
+func TestRestauracion(t *testing.T) {
+	state := turnFixture(model.TurnCounterPerPlayer, 1)
+	state.Units = map[model.UnitID]model.Unit{
+		1: {ID: 1, Owner: 1, MovementPerTurn: 5, MovementLeft: 1, ActionsPerTurn: 2, ActionsLeft: 0},
+		2: {ID: 2, Owner: 2, MovementPerTurn: 4, MovementLeft: 0, ActionsPerTurn: 3, ActionsLeft: 1},
+	}
+	result, _, err := rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := result.Units[2]; got.MovementLeft != got.MovementPerTurn || got.ActionsLeft != got.ActionsPerTurn {
+		t.Fatalf("unidad entrante no restaurada: %+v", got)
+	}
+	if got := result.Units[1]; got.MovementLeft != 1 || got.ActionsLeft != 0 {
+		t.Fatalf("unidad del jugador saliente se restauró: %+v", got)
+	}
+	if got := state.Units[2]; got.MovementLeft != 0 || got.ActionsLeft != 1 {
+		t.Fatalf("la restauración mutó el estado de entrada: %+v", got)
+	}
+}
+
 func turnFixture(mode model.TurnCounterMode, active model.PlayerID) model.GameState {
 	state := model.NewState(1, model.Config{TurnCounterMode: mode})
 	state.ActivePlayer = active

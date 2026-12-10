@@ -43,7 +43,7 @@
 - Archivos/módulos: core/rules/startturn.go
 - Dependencias: M3.03
 - Criterios de aceptación:
-  - tras el inicio de turno los puntos son los máximos
+  - al comenzar el turno propio, movimiento y acciones vuelven a los máximos configurados
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestRestauracion
 - Esfuerzo: S
