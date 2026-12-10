@@ -1,0 +1,23 @@
+// Package rules aplica los comandos recibidos por el servidor al estado de partida.
+package rules
+
+import (
+	"fmt"
+
+	"edades/core/events"
+	"edades/core/model"
+)
+
+type Command struct {
+	Type string `json:"comando"`
+}
+
+// Apply valida el tipo de comando y devuelve un estado aislado para mutaciones posteriores.
+func Apply(state model.GameState, command Command) (model.GameState, []events.Event, error) {
+	switch command.Type {
+	case "MOVER", "FINALIZAR_DIA":
+		return state.Clone(), nil, fmt.Errorf("comando %q todavía no está disponible", command.Type)
+	default:
+		return state.Clone(), nil, fmt.Errorf("comando desconocido: %q", command.Type)
+	}
+}

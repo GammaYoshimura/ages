@@ -1,0 +1,19 @@
+// Package events define los eventos que el servidor difunde a los clientes.
+package events
+
+import "edades/core/model"
+
+type Type string
+
+const (
+	UnitMoved   Type = "UNIDAD_MOVIDA"
+	TurnChanged Type = "CAMBIO_TURNO"
+)
+
+type Event struct {
+	Type   Type         `json:"evento"`
+	UnitID model.UnitID `json:"idUnidad,omitempty"`
+	From   model.Pos    `json:"origen"`
+	To     model.Pos    `json:"destino"`
+	Path   []model.Pos  `json:"camino,omitempty"`
+}
