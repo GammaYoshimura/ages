@@ -23,6 +23,21 @@ func TestSchemasValidos(t *testing.T) {
 func compileSchema(t *testing.T, catalog string) *jsonschema.Schema {
 	t.Helper()
 	path := filepath.Join(schemaDir, catalog+".schema.json")
+	doc := readJSONFile(t, path)
+	compiler := jsonschema.NewCompiler()
+	compiler.DefaultDraft(jsonschema.Draft2020)
+	if err := compiler.AddResource(path, doc); err != nil {
+		t.Fatal(err)
+	}
+	schema, err := compiler.Compile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+func readJSONFile(t *testing.T, path string) any {
+	t.Helper()
 	file, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
@@ -36,14 +51,5 @@ func compileSchema(t *testing.T, catalog string) *jsonschema.Schema {
 	if err != nil {
 		t.Fatal(err)
 	}
-	compiler := jsonschema.NewCompiler()
-	compiler.DefaultDraft(jsonschema.Draft2020)
-	if err := compiler.AddResource(path, doc); err != nil {
-		t.Fatal(err)
-	}
-	schema, err := compiler.Compile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return schema
+	return doc
 }
