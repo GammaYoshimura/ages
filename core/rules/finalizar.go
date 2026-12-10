@@ -8,6 +8,10 @@ import (
 )
 
 func finalize(state model.GameState, command Command) (model.GameState, []events.Event, error) {
+	return advanceTurn(state, command.PlayerID, &command.Sequence)
+}
+
+func advanceTurn(state model.GameState, playerID model.PlayerID, sequence *uint64) (model.GameState, []events.Event, error) {
 	next, err := NextPlayer(state)
 	if err != nil {
 		return state.Clone(), nil, err
@@ -17,7 +21,7 @@ func finalize(state model.GameState, command Command) (model.GameState, []events
 	}
 	activeIndex := -1
 	for index, player := range state.Players {
-		if player.ID == command.PlayerID {
+		if player.ID == playerID {
 			activeIndex = index
 			break
 		}
@@ -28,9 +32,9 @@ func finalize(state model.GameState, command Command) (model.GameState, []events
 		return state.Clone(), nil, err
 	}
 	for index := range result.Players {
-		if result.Players[index].ID == command.PlayerID {
-			sequence := command.Sequence
-			result.Players[index].LastSequence = &sequence
+		if result.Players[index].ID == playerID && sequence != nil {
+			acceptedSequence := *sequence
+			result.Players[index].LastSequence = &acceptedSequence
 		}
 	}
 	if state.Config.TurnCounterMode == model.TurnCounterPerPlayer || activeIndex == len(state.Players)-1 {

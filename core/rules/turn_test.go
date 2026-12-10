@@ -95,6 +95,33 @@ func TestRestauracion(t *testing.T) {
 	}
 }
 
+func TestExpiracion(t *testing.T) {
+	state := model.NewState(1, model.Config{TurnLimitMS: 1_000, TurnCounterMode: model.TurnCounterPerPlayer})
+	state.ActivePlayer = 1
+	state.Players = []model.Player{{ID: 1}, {ID: 2}}
+	if err := state.StartTurnAt(1_000); err != nil {
+		t.Fatal(err)
+	}
+
+	before, emitted, err := rules.Tick(state, 1_999)
+	if err != nil || len(emitted) != 0 || before.ActivePlayer != 1 {
+		t.Fatalf("Tick antes del límite = jugador %d, eventos %v, error %v", before.ActivePlayer, emitted, err)
+	}
+	result, emitted, err := rules.Tick(state, 2_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.ActivePlayer != 2 || result.Turn != 1 || len(emitted) != 1 || emitted[0].Type != events.TurnChanged {
+		t.Fatalf("Tick vencido = estado %+v, eventos %+v", result, emitted)
+	}
+	if result.TurnDeadlineUTC == nil || result.TurnDeadlineUTC.UnixMilli() != 3_000 {
+		t.Fatalf("nuevo límite = %v, se esperaban 3000 ms", result.TurnDeadlineUTC)
+	}
+	if state.ActivePlayer != 1 || state.Turn != 0 || state.TurnDeadlineUTC.UnixMilli() != 2_000 {
+		t.Fatal("Tick mutó el estado de entrada")
+	}
+}
+
 func turnFixture(mode model.TurnCounterMode, active model.PlayerID) model.GameState {
 	state := model.NewState(1, model.Config{TurnCounterMode: mode})
 	state.ActivePlayer = active
