@@ -18,6 +18,7 @@ Todo valor concreto del juego original (costes, estadísticas, edades, unidades,
 - El temporizador solo corre durante el turno propio.
 - Al llegar a 0 se ejecuta "Finalizar día" automáticamente con lo ya movido; los comandos posteriores se rechazan.
 - El **servidor** es dueño del tiempo. El cliente solo muestra una cuenta atrás, resincronizada con cada mensaje.
+- El núcleo recibe la hora actual del servidor como entrada; no consulta el reloj del sistema.
 - El límite del turno se guarda como **marca de tiempo UTC** (`limite_turno_utc`) también en la base de datos, para poder reconstruir el reloj tras un reinicio.
 - `limiteTurnoMs` es configurable por partida (modo relámpago u otras variantes).
 - Modo **asíncrono**: plazo largo por turno (por ejemplo 24 h, configurable); el jugador no necesita estar conectado.

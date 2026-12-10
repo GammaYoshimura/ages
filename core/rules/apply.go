@@ -14,18 +14,19 @@ type Command struct {
 	UnitID      *model.UnitID  `json:"idUnidad,omitempty"`
 	Destination *model.Pos     `json:"destino,omitempty"`
 	Sequence    uint64         `json:"seq"`
+	NowMS       *int64         `json:"-"`
 }
 
 // Apply valida el tipo de comando y devuelve un estado aislado para mutaciones posteriores.
 func Apply(state model.GameState, command Command) (model.GameState, []events.Event, error) {
 	switch command.Type {
 	case "MOVER":
-		if err := Validate(state, command); err != nil {
+		if err := validateForApply(state, command); err != nil {
 			return state.Clone(), nil, err
 		}
 		return move(state, command)
 	case "FINALIZAR_DIA":
-		if err := Validate(state, command); err != nil {
+		if err := validateForApply(state, command); err != nil {
 			return state.Clone(), nil, err
 		}
 		return finalize(state, command)

@@ -84,6 +84,7 @@
 - Dependencias: M3.07
 - Criterios de aceptación:
   - devuelve el error `TIEMPO_AGOTADO`
+  - al existir vencimiento en el estado, `Apply` exige el instante inyectado por el servidor
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestRechazoTrasVencer
 - Esfuerzo: S

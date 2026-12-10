@@ -28,8 +28,16 @@ func (err *CommandError) Error() string {
 
 // Validate checks common command permissions without changing the state.
 func Validate(state model.GameState, command Command) error {
+	return ValidateAt(state, command, 0)
+}
+
+// ValidateAt applies common checks at an explicit Unix timestamp in milliseconds.
+func ValidateAt(state model.GameState, command Command, nowMS int64) error {
 	if state.Phase != model.PhaseTurn {
 		return &CommandError{Code: ErrorTimeExpired, Reason: "la partida no está en un turno activo"}
+	}
+	if state.TurnDeadlineUTC != nil && nowMS >= state.TurnDeadlineUTC.UnixMilli() {
+		return &CommandError{Code: ErrorTimeExpired, Reason: "el límite de tiempo del turno ha vencido"}
 	}
 	if command.PlayerID != state.ActivePlayer {
 		return &CommandError{Code: ErrorOutOfTurn, Reason: "el jugador no tiene el turno activo"}
@@ -55,4 +63,15 @@ func Validate(state model.GameState, command Command) error {
 		}
 	}
 	return nil
+}
+
+func validateForApply(state model.GameState, command Command) error {
+	if state.TurnDeadlineUTC != nil && command.NowMS == nil {
+		return fmt.Errorf("falta ahoraMs del reloj del servidor para validar el comando")
+	}
+	nowMS := int64(0)
+	if command.NowMS != nil {
+		nowMS = *command.NowMS
+	}
+	return ValidateAt(state, command, nowMS)
 }
