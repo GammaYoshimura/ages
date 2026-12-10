@@ -9,12 +9,7 @@ import (
 	"edades/core/model"
 )
 
-type TerrainType struct {
-	ID           string   `json:"id"`
-	MovementCost *int     `json:"costeMovimiento"`
-	Passable     *bool    `json:"transitable"`
-	DefenseBonus *float64 `json:"bonusDefensa"`
-}
+type TerrainType = model.TerrainType
 
 type ResourceType struct {
 	ID string `json:"id"`

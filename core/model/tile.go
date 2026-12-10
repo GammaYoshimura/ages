@@ -1,12 +1,5 @@
 package model
 
-type Terrain struct {
-	Type         string  `json:"tipo"`
-	MovementCost int     `json:"costeMovimiento"`
-	Passable     bool    `json:"transitable"`
-	DefenseBonus float64 `json:"bonusDefensa"`
-}
-
 type Resource struct {
 	Type   string `json:"tipo"`
 	Amount int    `json:"cantidad"`
