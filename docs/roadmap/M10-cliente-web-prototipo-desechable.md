@@ -48,11 +48,11 @@
 - Esfuerzo: S
 
 ### M10.05 — Render del grid
-- Descripción: Dibujar tiles en Canvas 2D
+- Descripción: Dibujar el grid del servidor como rombos isométricos de proporción 2:1 en Canvas 2D ([D-26](../decisiones.md#d-26))
 - Archivos/módulos: client-web/src/render/grid.ts
 - Dependencias: M10.04
 - Criterios de aceptación:
-  - se ve el mapa del servidor
+  - se ve el mapa del servidor en vista isométrica
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: Vitest del cálculo de celdas
 - Esfuerzo: M
@@ -98,9 +98,9 @@
 - Esfuerzo: S
 
 ### M10.10 — Selección de unidad
-- Descripción: Seleccionar con clic
+- Descripción: Seleccionar con clic sobre una casilla isométrica y convertirla a coordenadas del grid del servidor
 - Archivos/módulos: client-web/src/ui/select.ts
-- Dependencias: M10.09
+- Dependencias: M10.07
 - Criterios de aceptación:
   - la unidad se resalta
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
@@ -118,9 +118,9 @@
 - Esfuerzo: S
 
 ### M10.12 — Casillas alcanzables en azul
-- Descripción: Pedir `alcance_unidad` y pintar la respuesta
+- Descripción: Pedir `alcance_unidad` y pintar la respuesta sobre el grid isométrico
 - Archivos/módulos: client-web/src/ui/reach.ts
-- Dependencias: M10.11
+- Dependencias: M10.10
 - Criterios de aceptación:
   - al seleccionar se pintan las casillas en azul
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
@@ -160,7 +160,7 @@
 ### M10.16 — Botón y tecla Finalizar día
 - Descripción: Enviar `FINALIZAR_DIA`, siempre visible
 - Archivos/módulos: client-web/src/ui/endturn.ts
-- Dependencias: M10.15
+- Dependencias: M10.13
 - Criterios de aceptación:
   - el turno pasa al rival
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
@@ -210,7 +210,7 @@
 ### M10.21 — Lobby mínimo
 - Descripción: Crear y unirse a una partida de prueba
 - Archivos/módulos: client-web/src/ui/lobby.ts
-- Dependencias: M10.20
+- Dependencias: M10.13
 - Criterios de aceptación:
   - dos pestañas entran en la misma partida
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
@@ -230,7 +230,7 @@
 ### M10.23 — Despliegue estático
 - Descripción: Caddy sirve `client-web/dist`
 - Archivos/módulos: deploy/Caddyfile, Makefile
-- Dependencias: M10.22
+- Dependencias: M10.21
 - Criterios de aceptación:
   - `make web` genera y sirve el cliente
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)

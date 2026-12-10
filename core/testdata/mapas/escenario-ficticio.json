@@ -1,0 +1,6 @@
+{
+  "terrenos": [
+    ["terreno-ficticio-a", "terreno-ficticio-b", "terreno-ficticio-a"],
+    ["terreno-ficticio-a", "terreno-ficticio-a", "terreno-ficticio-c"]
+  ]
+}

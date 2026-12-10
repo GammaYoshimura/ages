@@ -26,6 +26,14 @@ Los números de milestone no cambian, pero se ejecutan en este orden para tener 
 - M9 y M10 (servidor mínimo y cliente web) se hacen justo después de M3 con un registro de comandos genérico; el primer punto jugable para probar con gente llega al cerrar M10.
 - M4-M8 añaden cada uno su parte de núcleo, protocolo y cliente web.
 
+## Tramo prioritario del prototipo web <a id="tramo-prioritario-del-prototipo-web"></a>
+
+Se conserva el orden de milestones M0 → M1 → M2 → M3 → M9 → M10. Para habilitar una partida de movimiento en el dominio lo antes posible, ejecutar los micromilestones de M10 en este orden:
+
+**M10.01–M10.07 → M10.10 → M10.12 → M10.13 → M10.16 → M10.21 → M10.23 → M10.08–M10.09 → M10.11 → M10.14–M10.15 → M10.17–M10.20 → M10.22 → M10.24 → M10.25**
+
+El primer prototipo web jugable se publica al completar M10.23. Incluye crear y compartir una partida entre dos pestañas, ver el grid isométrico y mover las unidades por las casillas que ofrece el servidor. El resto de M10 sigue siendo obligatorio antes de cerrar el milestone. M4–M8 amplían las reglas de la partida después de este hito inicial, sin completar valores pendientes del original ([D-25](decisiones.md#d-25), [D-26](decisiones.md#d-26)).
+
 ## Milestones
 
 | Orden | Milestone | Micromilestones | Rango | Archivo |

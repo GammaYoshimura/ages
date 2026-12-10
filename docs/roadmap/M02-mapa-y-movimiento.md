@@ -42,7 +42,7 @@
 - Archivos/módulos: core/world/loadmap.go
 - Dependencias: M2.03
 - Criterios de aceptación:
-  - el mapa de fixture carga con sus dimensiones
+  - el mapa de fixture carga con sus dimensiones y resuelve las casillas usando terrenos ficticios
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestCargarMapa
 - Esfuerzo: S
