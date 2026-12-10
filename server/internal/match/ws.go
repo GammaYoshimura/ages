@@ -74,6 +74,18 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 				}
 				continue
 			}
+			if envelope.Type == "consulta" {
+				ctx := withPlayerID(request.Context(), playerID)
+				body, err := registry.Dispatch(ctx, room, envelope)
+				if err != nil {
+					continue
+				}
+				encoded, err := json.Marshal(Envelope{Version: ProtocolVersion, Type: "respuesta_consulta", Body: body})
+				if err != nil || writeMessage(request.Context(), encoded) != nil {
+					return
+				}
+				continue
+			}
 			if envelope.Type != "comando" {
 				continue
 			}
