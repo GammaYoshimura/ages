@@ -1,21 +1,26 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"runtime"
 
+	"edades/server/internal/config"
 	"edades/server/internal/httpapi"
 	"edades/server/internal/version"
 )
 
 func main() {
-	showVersion := flag.Bool("version", false, "mostrar la versión")
-	flag.Parse()
-	if *showVersion {
+	configuration, err := config.Load(os.Args[1:], os.LookupEnv)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if configuration.ShowVersion {
 		fmt.Println(version.String())
 		return
 	}
-	log.Fatal(http.ListenAndServe(":8080", httpapi.Handler()))
+	runtime.GOMAXPROCS(configuration.MaxProcs)
+	log.Fatal(http.ListenAndServe(configuration.Address, httpapi.Handler()))
 }

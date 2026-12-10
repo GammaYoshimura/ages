@@ -43,6 +43,7 @@
 - Dependencias: M9.03
 - Criterios de aceptación:
   - un modo no válido termina con error claro
+  - carga `GOMEMLIMIT` y `GOMAXPROCS` del entorno y permite elegir `-modo` y `-addr`
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestConfig
 - Esfuerzo: S
