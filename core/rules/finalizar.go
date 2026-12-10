@@ -24,7 +24,9 @@ func finalize(state model.GameState, command Command) (model.GameState, []events
 	}
 	result := state.Clone()
 	result.ActivePlayer = next
-	startTurn(&result)
+	if err := startTurn(&result); err != nil {
+		return state.Clone(), nil, err
+	}
 	for index := range result.Players {
 		if result.Players[index].ID == command.PlayerID {
 			sequence := command.Sequence
