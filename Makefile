@@ -1,6 +1,6 @@
 ARM64_BINARY := bin/edades-server-linux-arm64
 
-.PHONY: build build-arm64 test vet fmt clean
+.PHONY: build build-arm64 test vet fmt lint clean
 
 build:
 	go build ./...
@@ -17,6 +17,9 @@ vet:
 
 fmt:
 	go fmt ./...
+
+lint:
+	golangci-lint run ./...
 
 clean:
 	go clean ./...
