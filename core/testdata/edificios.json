@@ -1,0 +1,6 @@
+{
+  "completo": true,
+  "edificios": [
+    { "id": "edificio-ficticio-a", "vida": 18, "huella": [{ "x": 0, "y": 0 }, { "x": 1, "y": 0 }] }
+  ]
+}

@@ -9,6 +9,10 @@ func TestEsqueletoValida(t *testing.T) {
 	validateCatalogs(t, "../../data")
 }
 
+func TestFixturesValidan(t *testing.T) {
+	validateCatalogs(t, "../testdata")
+}
+
 func validateCatalogs(t *testing.T, directory string) {
 	t.Helper()
 	for _, catalog := range catalogNames {

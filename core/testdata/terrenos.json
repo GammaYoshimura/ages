@@ -1,0 +1,8 @@
+{
+  "completo": true,
+  "terrenos": [
+    { "id": "terreno-ficticio-a", "costeMovimiento": 1, "transitable": true, "bonusDefensa": 0 },
+    { "id": "terreno-ficticio-b", "costeMovimiento": 3, "transitable": true, "bonusDefensa": 0.25 },
+    { "id": "terreno-ficticio-c", "costeMovimiento": 0, "transitable": false, "bonusDefensa": 0 }
+  ]
+}
