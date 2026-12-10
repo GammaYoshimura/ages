@@ -1,6 +1,6 @@
 ARM64_BINARY := bin/edades-server-linux-arm64
 
-.PHONY: build build-arm64 test vet fmt lint check-core-pure hooks clean validate-data
+.PHONY: build build-arm64 test vet fmt lint check-core-pure hooks clean validate-data ascii
 
 build:
 	go build ./...
@@ -29,6 +29,9 @@ hooks:
 
 validate-data:
 	go run ./tools/validador-datos
+
+ascii:
+	go run ./tools/visor-ascii
 
 clean:
 	go clean ./...
