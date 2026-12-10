@@ -64,7 +64,7 @@ func RegisterCoreQueries(registry *Registry) error {
 		if !exists || unit.Owner != playerID {
 			return nil, fmt.Errorf("la unidad no pertenece al jugador")
 		}
-		reachable, err := world.Reachable(state, *message.UnitID, world.Directions(state.Config.MovementDirections), nil)
+		reachable, err := room.cachedReachable(*message.UnitID)
 		if err != nil {
 			return nil, err
 		}
@@ -79,5 +79,14 @@ func RegisterCoreQueries(registry *Registry) error {
 			return tiles[left].Y < tiles[right].Y
 		})
 		return json.Marshal(QueryResponse{QueryID: message.QueryID, Tiles: tiles})
+	})
+}
+
+func (room *Room) cachedReachable(unitID model.UnitID) (map[model.Pos]int, error) {
+	version := room.queryCache.currentVersion()
+	state := room.Game().Snapshot()
+	key := reachableCacheKey{unitID: unitID, turn: state.Turn}
+	return room.queryCache.getOrCompute(version, key, func() (map[model.Pos]int, error) {
+		return world.Reachable(state, unitID, world.Directions(state.Config.MovementDirections), nil)
 	})
 }

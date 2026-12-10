@@ -28,6 +28,7 @@ type Room struct {
 	nextSubscriber uint64
 	subscribers    map[uint64]func(context.Context, []byte) error
 	turnClock      *TurnClock
+	queryCache     *reachableCache
 }
 
 func NewRoom(state model.GameState, seatCount int) (*Room, error) {
@@ -38,7 +39,7 @@ func NewRoom(state model.GameState, seatCount int) (*Room, error) {
 	for index := range seats {
 		seats[index].Number = index
 	}
-	return &Room{game: &inMemoryMatch{state: state.Clone()}, seats: seats, subscribers: make(map[uint64]func(context.Context, []byte) error)}, nil
+	return &Room{game: &inMemoryMatch{state: state.Clone()}, seats: seats, subscribers: make(map[uint64]func(context.Context, []byte) error), queryCache: newReachableCache()}, nil
 }
 
 func (room *Room) Game() Match {
@@ -46,7 +47,11 @@ func (room *Room) Game() Match {
 }
 
 func (room *Room) apply(command rules.Command) ([]events.Event, error) {
-	return room.game.apply(command)
+	emitted, err := room.game.apply(command)
+	if err == nil {
+		room.queryCache.invalidate()
+	}
+	return emitted, err
 }
 
 func (room *Room) SubscribeEvents(write func(context.Context, []byte) error) func() {
@@ -116,7 +121,11 @@ func (room *Room) SetTurnClock(clock *TurnClock) {
 }
 
 func (room *Room) tick(nowMS int64) ([]events.Event, error) {
-	return room.game.tick(nowMS)
+	emitted, err := room.game.tick(nowMS)
+	if err == nil && len(emitted) > 0 {
+		room.queryCache.invalidate()
+	}
+	return emitted, err
 }
 
 func (room *Room) Seats() []Seat {
