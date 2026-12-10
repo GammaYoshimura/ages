@@ -18,6 +18,8 @@ GameState {
 }
 ```
 
+Las instantáneas usan JSON determinista con un sobre que contiene `version` (inicialmente `1`) y `estado`. Un mismo estado produce los mismos bytes y las versiones desconocidas se rechazan. La compresión de las instantáneas persistidas se incorpora en [M13](roadmap/M13-persistencia-en-postgresql.md).
+
 ### 4.2 Tile
 Terreno (tipo, coste de movimiento, transitable, bonus de defensa), recurso opcional (tipo, cantidad), ocupante (unidad, edificio o ninguno).
 

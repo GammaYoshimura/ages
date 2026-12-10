@@ -15,5 +15,5 @@ type Unit struct {
 	MovementLeft    int              `json:"movimientoRestante"`
 	ActionsLeft     int              `json:"accionesRestantes"`
 	Order           *PersistentOrder `json:"ordenPersistente,omitempty"`
-	Inventory       map[string]int   `json:"inventario,omitempty"`
+	Inventory       map[string]int   `json:"inventario"`
 }
