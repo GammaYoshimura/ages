@@ -11,9 +11,10 @@ const (
 )
 
 type Event struct {
-	Type   Type         `json:"evento"`
-	UnitID model.UnitID `json:"idUnidad,omitempty"`
-	From   model.Pos    `json:"origen"`
-	To     model.Pos    `json:"destino"`
-	Path   []model.Pos  `json:"camino,omitempty"`
+	Type         Type            `json:"evento"`
+	UnitID       model.UnitID    `json:"idUnidad,omitempty"`
+	ActivePlayer *model.PlayerID `json:"jugadorActivo,omitempty"`
+	From         model.Pos       `json:"origen"`
+	To           model.Pos       `json:"destino"`
+	Path         []model.Pos     `json:"camino,omitempty"`
 }
