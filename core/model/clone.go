@@ -3,11 +3,16 @@ package model
 import (
 	"maps"
 	"slices"
+	"time"
 )
 
 // Clone devuelve una copia del estado que se puede modificar de forma independiente.
 func (state GameState) Clone() GameState {
 	clone := state
+	if state.TurnDeadlineUTC != nil {
+		deadline := time.Time(*state.TurnDeadlineUTC)
+		clone.TurnDeadlineUTC = &deadline
+	}
 	clone.Map = slices.Clone(state.Map)
 	for y, row := range state.Map {
 		clone.Map[y] = slices.Clone(row)

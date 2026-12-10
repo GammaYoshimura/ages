@@ -14,6 +14,7 @@ GameState {
   edificios: Map<id, Building>
   jugadores: Player[]       // recursos, edad, tecnologías, visión
   config: { limiteTurnoMs: 60000, direccionesMovimiento: 4 o 8, modoContadorTurnos: por_jugador o por_ronda, ... }
+  limiteTurnoUTC: instante UTC o ausente antes del primer inicio de turno
   fase: "turno" | "fin"
 }
 ```
