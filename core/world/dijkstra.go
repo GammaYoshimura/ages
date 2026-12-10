@@ -46,13 +46,19 @@ func Dijkstra(grid Grid, start model.Pos, budget int, directions Directions) (ma
 
 // DijkstraWithPolicy calcula las distancias respetando la política de ocupación indicada.
 func DijkstraWithPolicy(grid Grid, start model.Pos, budget int, directions Directions, policy PassPolicy) (map[model.Pos]int, error) {
+	distances, _, err := shortestPaths(grid, start, budget, directions, policy)
+	return distances, err
+}
+
+func shortestPaths(grid Grid, start model.Pos, budget int, directions Directions, policy PassPolicy) (map[model.Pos]int, map[model.Pos]model.Pos, error) {
 	if !grid.InBounds(start) {
-		return nil, fmt.Errorf("origen fuera del mapa: %v", start)
+		return nil, nil, fmt.Errorf("origen fuera del mapa: %v", start)
 	}
 	if budget < 0 {
-		return nil, fmt.Errorf("presupuesto negativo: %d", budget)
+		return nil, nil, fmt.Errorf("presupuesto negativo: %d", budget)
 	}
 	distances := map[model.Pos]int{start: 0}
+	previous := make(map[model.Pos]model.Pos)
 	queue := distanceQueue{{position: start}}
 	heap.Init(&queue)
 	for queue.Len() != 0 {
@@ -62,7 +68,7 @@ func DijkstraWithPolicy(grid Grid, start model.Pos, budget int, directions Direc
 		}
 		neighbors, err := grid.Neighbors(current.position, directions)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		for _, next := range neighbors {
 			tile := grid[next.Y][next.X]
@@ -80,7 +86,7 @@ func DijkstraWithPolicy(grid Grid, start model.Pos, budget int, directions Direc
 				continue
 			}
 			if terrain.MovementCost < 0 {
-				return nil, fmt.Errorf("coste de movimiento negativo en %v: %d", next, terrain.MovementCost)
+				return nil, nil, fmt.Errorf("coste de movimiento negativo en %v: %d", next, terrain.MovementCost)
 			}
 			if current.cost > math.MaxInt-terrain.MovementCost {
 				continue
@@ -89,13 +95,14 @@ func DijkstraWithPolicy(grid Grid, start model.Pos, budget int, directions Direc
 			if cost > budget {
 				continue
 			}
-			previous, exists := distances[next]
-			if exists && previous <= cost {
+			previousCost, exists := distances[next]
+			if exists && previousCost <= cost {
 				continue
 			}
 			distances[next] = cost
+			previous[next] = current.position
 			heap.Push(&queue, queueNode{position: next, cost: cost})
 		}
 	}
-	return distances, nil
+	return distances, previous, nil
 }
