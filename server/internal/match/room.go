@@ -27,6 +27,7 @@ type Room struct {
 	sequence       uint64
 	nextSubscriber uint64
 	subscribers    map[uint64]func(context.Context, []byte) error
+	turnClock      *TurnClock
 }
 
 func NewRoom(state model.GameState, seatCount int) (*Room, error) {
@@ -68,6 +69,7 @@ func (room *Room) BroadcastEvents(ctx context.Context, emitted []events.Event) e
 	room.mu.Lock()
 	room.sequence++
 	sequence := room.sequence
+	turnClock := room.turnClock
 	subscribers := make([]func(context.Context, []byte) error, 0, len(room.subscribers))
 	for _, write := range room.subscribers {
 		subscribers = append(subscribers, write)
@@ -98,8 +100,23 @@ func (room *Room) BroadcastEvents(ctx context.Context, emitted []events.Event) e
 		for _, write := range subscribers {
 			_ = write(ctx, turnMessage)
 		}
+		if turnClock != nil {
+			if err := turnClock.Arm(); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
+}
+
+func (room *Room) SetTurnClock(clock *TurnClock) {
+	room.mu.Lock()
+	room.turnClock = clock
+	room.mu.Unlock()
+}
+
+func (room *Room) tick(nowMS int64) ([]events.Event, error) {
+	return room.game.tick(nowMS)
 }
 
 func (room *Room) Seats() []Seat {

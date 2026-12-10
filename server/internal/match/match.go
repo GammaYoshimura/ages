@@ -39,6 +39,17 @@ func (match *inMemoryMatch) apply(command rules.Command) ([]events.Event, error)
 	return emitted, nil
 }
 
+func (match *inMemoryMatch) tick(nowMS int64) ([]events.Event, error) {
+	match.mu.Lock()
+	defer match.mu.Unlock()
+	result, emitted, err := rules.Tick(match.state, nowMS)
+	if err != nil {
+		return nil, err
+	}
+	match.state = result
+	return emitted, nil
+}
+
 func (match *inMemoryMatch) setPlayers(players []model.Player, active *model.PlayerID) {
 	match.mu.Lock()
 	defer match.mu.Unlock()
