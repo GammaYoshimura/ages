@@ -42,6 +42,23 @@ func TestFinalizarDia(t *testing.T) {
 	}
 }
 
+func TestFinalizarDiaReiniciaLimiteUTC(t *testing.T) {
+	state := model.NewState(1, model.Config{TurnLimitMS: 1_000, TurnCounterMode: model.TurnCounterPerPlayer})
+	state.ActivePlayer = 1
+	state.Players = []model.Player{{ID: 1}, {ID: 2}}
+	if err := state.StartTurnAt(1_000); err != nil {
+		t.Fatal(err)
+	}
+	nowMS := int64(1_500)
+	result, _, err := rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 1, NowMS: &nowMS})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.TurnDeadlineUTC == nil || result.TurnDeadlineUTC.UnixMilli() != 2_500 {
+		t.Fatalf("límite del siguiente turno = %v, se esperaban 2500 ms", result.TurnDeadlineUTC)
+	}
+}
+
 func TestContadorDia(t *testing.T) {
 	t.Run("por jugador", func(t *testing.T) {
 		state := turnFixture(model.TurnCounterPerPlayer, 1)

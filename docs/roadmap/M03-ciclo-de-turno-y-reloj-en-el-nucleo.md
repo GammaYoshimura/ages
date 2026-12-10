@@ -134,4 +134,12 @@
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+M3.01–M3.11 completados. `make test` y `scripts/ci.sh` pasan. `TestDeterminismo` compara 100 hashes de instantáneas de la misma secuencia.
+
+Pendiente para los milestones posteriores:
+
+- **P-15:** sigue sin decidirse si el original cuenta días por jugador o por ronda. Ambos modos están implementados en la configuración.
+- **P-07:** las condiciones originales de victoria siguen pendientes; M3 ofrece un gancho y no activa ninguna regla concreta por defecto.
+- **P-12:** se desconoce el número original de jugadores. `RENDIRSE` resuelve partidas con un único rival y rechaza los casos ambiguos.
+- El servidor de M9 debe inyectar la hora Unix en milisegundos en cada comando y fijar el primer vencimiento al iniciar la partida. El núcleo no lee el reloj del sistema.
+- El límite por defecto documentado es 60 segundos; otras variantes, incluidos turnos asíncronos, requieren que la configuración del servidor indique su duración.
