@@ -37,6 +37,7 @@ Valores de cada tipo en `/data` como JSON **[COMPLETAR con el juego original]**,
 - Cada catálogo lleva `completo` y un campo de contenido con el nombre del archivo sin la extensión. Los esquemas usan [JSON Schema 2020-12](https://json-schema.org/draft/2020-12).
 - `core/data.Load` recibe del servidor o de la herramienta un `fs.FS` con los catálogos y su subdirectorio `schemas/`. La validación lee los esquemas de ese árbol.
 - Mientras falten valores, los archivos llevan `"completo": false` y listas vacías o valores `null`. En **modo desarrollo**, `Load` devuelve esas rutas en `Definitions.Pending`. En **modo release**, `LoadRelease` rechaza ambos casos y enumera todas las rutas pendientes. Las pruebas de juego usan datos ficticios de `core/testdata` ([D-13](decisiones.md#d-13)).
+- `make validate-data` muestra el resumen en modo desarrollo. Para exigir datos completos, ejecuta `go run ./tools/validador-datos -release`.
 
 ## 9. Base de datos (esquema inicial, PostgreSQL)
 
