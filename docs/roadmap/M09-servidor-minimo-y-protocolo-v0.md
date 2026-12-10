@@ -275,4 +275,20 @@
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+### Cierre M9.26
+
+- [x] M9.01–M9.25 ejecutados en el orden establecido.
+- [x] `TestPartidaDosClientesConReloj`: dos sesiones reciben los cambios de turno; el reloj se prueba con un turno vencido 60 segundos en el tiempo simulado.
+- [x] `TestEjemplosProtocolo` valida los ejemplos v0 incluidos en `docs/protocolo.md`.
+- [x] `make test` y `scripts/ci.sh` pasan.
+- [x] Cada micromilestone se subió a `main`.
+
+### Abierto al cierre
+
+- El ejecutable HTTP todavía expone principalmente salud; M10 debe conectar las salas, el lobby mínimo y los handlers WebSocket al servidor web que se desplegará.
+- `unirse` y la asignación de sesiones se prueban en la sala con tokens de prueba, pero aún no forman un flujo WebSocket de lobby completo.
+- De las consultas del protocolo, solo `alcance_unidad` está implementada; `objetivos_unidad`, `estimar_daño` y `validar_colocacion` requieren sus reglas y datos correspondientes.
+- Los límites de mensajes y consultas son configurables; sus valores operativos siguen pendientes de medición/configuración y no se fijan aquí.
+- La vista del estado continúa siendo de identidad según D-17; la visibilidad y niebla de guerra se incorporarán en M8.
+- `RENDIRSE` resuelve partidas con un único rival. El comportamiento para más jugadores sigue abierto (P-12).
+- Las reglas y catálogos incompletos del original siguen en `/data` y en `docs/pendientes-del-original.md`; no se rellenaron valores del juego.
