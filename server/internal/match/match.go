@@ -2,9 +2,11 @@
 package match
 
 import (
+	"edades/core/events"
 	"sync"
 
 	"edades/core/model"
+	"edades/core/rules"
 )
 
 type Match interface {
@@ -24,6 +26,17 @@ func (match *inMemoryMatch) Snapshot() model.GameState {
 	match.mu.RLock()
 	defer match.mu.RUnlock()
 	return match.state.Clone()
+}
+
+func (match *inMemoryMatch) apply(command rules.Command) ([]events.Event, error) {
+	match.mu.Lock()
+	defer match.mu.Unlock()
+	result, emitted, err := rules.Apply(match.state, command)
+	if err != nil {
+		return nil, err
+	}
+	match.state = result
+	return emitted, nil
 }
 
 func (match *inMemoryMatch) setPlayers(players []model.Player, active *model.PlayerID) {

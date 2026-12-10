@@ -5,7 +5,9 @@ import (
 	"strings"
 	"sync"
 
+	"edades/core/events"
 	"edades/core/model"
+	"edades/core/rules"
 )
 
 type Seat struct {
@@ -34,6 +36,10 @@ func NewRoom(state model.GameState, seatCount int) (*Room, error) {
 
 func (room *Room) Game() Match {
 	return room.game
+}
+
+func (room *Room) apply(command rules.Command) ([]events.Event, error) {
+	return room.game.apply(command)
 }
 
 func (room *Room) Seats() []Seat {
