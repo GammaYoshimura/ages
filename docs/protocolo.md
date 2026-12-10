@@ -2,6 +2,8 @@
 
 **Versión: 0 (borrador ejecutable en M9).** Este documento es el contrato entre el servidor y los clientes. Contexto: [05](05-servidor-lobby-y-partidas.md), [02 §2.3](02-arquitectura.md#23-cliente-fino-y-núcleo-solo-en-el-servidor).
 
+El servidor admite actualmente `v: 0`; una versión distinta recibe `VERSION_NO_SOPORTADA` y el rango admitido (`0`–`0`).
+
 ## Sobre común
 
 Todo mensaje incluye versión, tipo y cuerpo:
