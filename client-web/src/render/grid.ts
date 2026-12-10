@@ -1,4 +1,5 @@
 import type { Tile } from "../net/types";
+import { createTerrainPalette, terrainColor } from "./palette";
 
 export interface Point {
   x: number;
@@ -65,8 +66,8 @@ export function drawGrid(
   const mapHeight = map.length;
   const mapWidth = Math.max(0, ...map.map((row) => row.length));
   const layout = centeredLayout(mapWidth, mapHeight, canvasWidth, canvasHeight, cellWidth, cellHeight);
+  const palette = createTerrainPalette(map.flatMap((row) => row.map((tile) => tile.terreno.tipo)));
   context.clearRect(0, 0, canvasWidth, canvasHeight);
-  context.fillStyle = "#526858";
   context.strokeStyle = "#182a23";
   context.lineWidth = 1;
 
@@ -77,6 +78,7 @@ export function drawGrid(
       context.moveTo(vertices[0].x, vertices[0].y);
       for (const vertex of vertices.slice(1)) context.lineTo(vertex.x, vertex.y);
       context.closePath();
+		context.fillStyle = terrainColor(map[y][x].terreno.tipo, palette);
       context.fill();
       context.stroke();
     }
