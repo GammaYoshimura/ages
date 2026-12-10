@@ -50,6 +50,12 @@ func (match *inMemoryMatch) tick(nowMS int64) ([]events.Event, error) {
 	return emitted, nil
 }
 
+func (match *inMemoryMatch) startTurn(nowMS int64) error {
+	match.mu.Lock()
+	defer match.mu.Unlock()
+	return match.state.StartTurnAt(nowMS)
+}
+
 func (match *inMemoryMatch) setPlayers(players []model.Player, active *model.PlayerID) {
 	match.mu.Lock()
 	defer match.mu.Unlock()

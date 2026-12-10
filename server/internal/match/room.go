@@ -58,6 +58,13 @@ func (room *Room) Game() Match {
 	return room.game
 }
 
+func (room *Room) CompleteStateMessage(player model.PlayerID) ([]byte, error) {
+	room.mu.Lock()
+	sequence := room.sequence
+	room.mu.Unlock()
+	return CompleteStateMessage(room.matchID, sequence, room.game.Snapshot(), player)
+}
+
 func (room *Room) apply(command rules.Command) ([]events.Event, error) {
 	emitted, err := room.game.apply(command)
 	if err == nil {
@@ -226,6 +233,11 @@ func (room *Room) Join(token string) (Seat, error) {
 		active = &firstPlayer
 	}
 	room.game.setPlayers(players, active)
+	if allOccupied {
+		if err := room.game.startTurn(time.Now().UnixMilli()); err != nil {
+			return Seat{}, err
+		}
+	}
 	joined := *seat
 	playerID := *seat.PlayerID
 	joined.PlayerID = &playerID

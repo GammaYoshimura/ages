@@ -22,5 +22,12 @@ func main() {
 		return
 	}
 	runtime.GOMAXPROCS(configuration.MaxProcs)
-	log.Fatal(http.ListenAndServe(configuration.Address, httpapi.Handler()))
+	handler, closeHandler, err := httpapi.NewHandler()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := http.ListenAndServe(configuration.Address, handler); err != nil {
+		closeHandler()
+		log.Fatal(err)
+	}
 }
