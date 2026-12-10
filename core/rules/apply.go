@@ -34,3 +34,22 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 		return state.Clone(), nil, fmt.Errorf("comando desconocido: %q", command.Type)
 	}
 }
+
+type VictoryCondition func(model.GameState) (model.PlayerID, bool)
+
+// ApplyWithVictoryCondition applies a command and checks the injected victory rule on the resulting state.
+func ApplyWithVictoryCondition(state model.GameState, command Command, condition VictoryCondition) (model.GameState, []events.Event, error) {
+	result, emitted, err := Apply(state, command)
+	if err != nil || condition == nil || result.Phase != model.PhaseTurn {
+		return result, emitted, err
+	}
+	winner, finished := condition(result)
+	if !finished {
+		return result, emitted, nil
+	}
+	result.Phase = model.PhaseEnd
+	result.TurnDeadlineUTC = nil
+	result.Winner = &winner
+	emitted = append(emitted, events.Event{Type: events.MatchEnded, Winner: &winner})
+	return result, emitted, nil
+}

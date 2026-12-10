@@ -95,6 +95,7 @@
 - Dependencias: M3.08
 - Criterios de aceptación:
   - el gancho de prueba termina la partida
+  - el núcleo no fija una condición concreta mientras P-07 siga pendiente
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestFinPartidaGancho
 - Esfuerzo: S

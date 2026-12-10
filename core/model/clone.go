@@ -13,6 +13,10 @@ func (state GameState) Clone() GameState {
 		deadline := time.Time(*state.TurnDeadlineUTC)
 		clone.TurnDeadlineUTC = &deadline
 	}
+	if state.Winner != nil {
+		winner := *state.Winner
+		clone.Winner = &winner
+	}
 	clone.Map = slices.Clone(state.Map)
 	for y, row := range state.Map {
 		clone.Map[y] = slices.Clone(row)

@@ -122,6 +122,27 @@ func TestExpiracion(t *testing.T) {
 	}
 }
 
+func TestFinPartidaGancho(t *testing.T) {
+	state := turnFixture(model.TurnCounterPerPlayer, 1)
+	condition := func(result model.GameState) (model.PlayerID, bool) {
+		return 1, result.ActivePlayer == 2
+	}
+	result, emitted, err := rules.ApplyWithVictoryCondition(state,
+		rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 1}, condition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Phase != model.PhaseEnd || result.Winner == nil || *result.Winner != 1 {
+		t.Fatalf("resultado de victoria = fase %q, ganador %v", result.Phase, result.Winner)
+	}
+	if len(emitted) != 2 || emitted[1].Type != events.MatchEnded || emitted[1].Winner == nil || *emitted[1].Winner != 1 {
+		t.Fatalf("eventos de fin de partida = %+v", emitted)
+	}
+	if state.Phase != model.PhaseTurn || state.Winner != nil {
+		t.Fatal("la condición de victoria mutó el estado de entrada")
+	}
+}
+
 func turnFixture(mode model.TurnCounterMode, active model.PlayerID) model.GameState {
 	state := model.NewState(1, model.Config{TurnCounterMode: mode})
 	state.ActivePlayer = active

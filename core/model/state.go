@@ -46,6 +46,7 @@ type GameState struct {
 	Config          Config                  `json:"config"`
 	TurnDeadlineUTC *time.Time              `json:"limiteTurnoUTC,omitempty"`
 	Phase           Phase                   `json:"fase"`
+	Winner          *PlayerID               `json:"ganador,omitempty"`
 	IDs             IDGenerator             `json:"contadorIds"`
 	Map             [][]Tile                `json:"mapa"`
 	Units           map[UnitID]Unit         `json:"unidades"`
