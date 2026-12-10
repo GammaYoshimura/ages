@@ -4,10 +4,11 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
 ./scripts/check-layout.sh
-go build ./...
 
-packages=$(go list ./...)
-if [[ -n "$packages" ]]; then
-  go vet ./...
-  go test ./...
+unformatted=$(gofmt -l core server tools)
+if [[ -n "$unformatted" ]]; then
+  printf 'Ejecuta make fmt para formatear estos archivos:\n%s\n' "$unformatted" >&2
+  exit 1
 fi
+
+make build vet lint test check-core-pure build-arm64
