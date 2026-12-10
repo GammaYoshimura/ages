@@ -85,6 +85,7 @@
 - Dependencias: M9.07
 - Criterios de aceptación:
   - el cliente recibe `pong`
+  - conserva el cuerpo de `ping` para asociar la respuesta al latido
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestPingPong
 - Esfuerzo: S

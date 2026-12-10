@@ -1,6 +1,8 @@
 package match
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"time"
 
@@ -31,7 +33,8 @@ func WebSocketHandlerWithLimits(limits ConnectionLimits) (http.Handler, error) {
 		windowStart := time.Now()
 		messages := 0
 		for {
-			if _, _, err := connection.Read(request.Context()); err != nil {
+			messageType, payload, err := connection.Read(request.Context())
+			if err != nil {
 				return
 			}
 			now := time.Now()
@@ -44,6 +47,24 @@ func WebSocketHandlerWithLimits(limits ConnectionLimits) (http.Handler, error) {
 				_ = connection.Close(websocket.StatusPolicyViolation, "límite de mensajes excedido")
 				return
 			}
+			if messageType != websocket.MessageText {
+				continue
+			}
+			if err := answerPing(request.Context(), connection, payload); err != nil {
+				return
+			}
 		}
 	}), nil
+}
+
+func answerPing(ctx context.Context, connection *websocket.Conn, payload []byte) error {
+	envelope, err := DecodeEnvelope(payload)
+	if err != nil || envelope.Type != "ping" {
+		return nil
+	}
+	encoded, err := json.Marshal(Envelope{Version: ProtocolVersion, Type: "pong", Body: envelope.Body})
+	if err != nil {
+		return err
+	}
+	return connection.Write(ctx, websocket.MessageText, encoded)
 }
