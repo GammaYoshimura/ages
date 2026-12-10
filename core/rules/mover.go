@@ -16,7 +16,7 @@ func move(state model.GameState, command Command) (model.GameState, []events.Eve
 
 	unit := state.Units[*command.UnitID]
 	directions := world.Directions(state.Config.MovementDirections)
-	_, cost, err := world.Path(world.Grid(state.Map), unit.Position, *command.Destination, unit.MovementLeft, directions, nil)
+	path, cost, err := world.Path(world.Grid(state.Map), unit.Position, *command.Destination, unit.MovementLeft, directions, nil)
 	if err != nil {
 		return state.Clone(), nil, &CommandError{Code: ErrorUnreachable, Reason: err.Error()}
 	}
@@ -41,5 +41,11 @@ func move(state model.GameState, command Command) (model.GameState, []events.Eve
 			break
 		}
 	}
-	return result, nil, nil
+	return result, []events.Event{{
+		Type:   events.UnitMoved,
+		UnitID: updated.ID,
+		From:   origin,
+		To:     *command.Destination,
+		Path:   path,
+	}}, nil
 }

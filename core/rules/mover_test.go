@@ -18,8 +18,8 @@ func TestMover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(events) != 0 {
-		t.Fatalf("M2.14 no debe emitir eventos hasta M2.15: %+v", events)
+	if len(events) != 1 || events[0].Type != "UNIDAD_MOVIDA" || events[0].UnitID != 1 || events[0].From != (model.Pos{}) || events[0].To != destination || !reflect.DeepEqual(events[0].Path, []model.Pos{{}, {X: 1}, {X: 2}}) {
+		t.Fatalf("evento de movimiento inesperado: %+v", events)
 	}
 	unit := result.Units[1]
 	if unit.Position != destination || unit.MovementLeft != 2 {
@@ -33,6 +33,24 @@ func TestMover(t *testing.T) {
 	}
 	if state.Units[1].Position != (model.Pos{}) || state.Units[1].MovementLeft != 5 || state.Map[0][0].Occupant.Kind != model.OccupantUnit {
 		t.Fatal("Apply mutó el estado de entrada")
+	}
+}
+
+func TestMoverEmiteEvento(t *testing.T) {
+	state := movementFixture(model.FourMovementDirections)
+	destination := model.Pos{X: 2}
+	command := rules.Command{Type: "MOVER", PlayerID: 1, UnitID: ptr(model.UnitID(1)), Destination: &destination, Sequence: 1}
+	_, events, err := rules.Apply(state, command)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantPath := []model.Pos{{}, {X: 1}, {X: 2}}
+	if len(events) != 1 {
+		t.Fatalf("eventos = %+v, se esperaba uno", events)
+	}
+	event := events[0]
+	if event.Type != "UNIDAD_MOVIDA" || event.UnitID != 1 || event.From != (model.Pos{}) || event.To != destination || !reflect.DeepEqual(event.Path, wantPath) {
+		t.Fatalf("evento = %+v, se esperaba origen, destino y camino %v", event, wantPath)
 	}
 }
 
