@@ -33,6 +33,7 @@
 - Dependencias: M3.02
 - Criterios de aceptación:
   - el contador sube cuando corresponde
+  - soporta los modos parametrizados por jugador y por ronda sin elegir P-15
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestContadorDia
 - Esfuerzo: S

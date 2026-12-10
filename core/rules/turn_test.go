@@ -21,7 +21,7 @@ func TestSiguienteJugador(t *testing.T) {
 }
 
 func TestFinalizarDia(t *testing.T) {
-	state := model.NewState(1, model.Config{})
+	state := model.NewState(1, model.Config{TurnCounterMode: model.TurnCounterPerPlayer})
 	state.ActivePlayer = 1
 	state.Players = []model.Player{{ID: 1}, {ID: 2}}
 	result, emitted, err := rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 4})
@@ -40,6 +40,45 @@ func TestFinalizarDia(t *testing.T) {
 	if state.ActivePlayer != 1 || state.Players[0].LastSequence != nil {
 		t.Fatal("Apply mutó el estado de entrada")
 	}
+}
+
+func TestContadorDia(t *testing.T) {
+	t.Run("por jugador", func(t *testing.T) {
+		state := turnFixture(model.TurnCounterPerPlayer, 1)
+		result, _, err := rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 1})
+		if err != nil || result.Turn != 1 {
+			t.Fatalf("turno tras finalizar día = %d, %v; se esperaba 1", result.Turn, err)
+		}
+	})
+	t.Run("por ronda", func(t *testing.T) {
+		state := turnFixture(model.TurnCounterPerRound, 1)
+		result, _, err := rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 1})
+		if err != nil || result.Turn != 0 {
+			t.Fatalf("turno a mitad de ronda = %d, %v; se esperaba 0", result.Turn, err)
+		}
+		state.ActivePlayer = 2
+		result, _, err = rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 2, Sequence: 1})
+		if err != nil || result.Turn != 1 {
+			t.Fatalf("turno al cerrar ronda = %d, %v; se esperaba 1", result.Turn, err)
+		}
+	})
+	t.Run("sin modo", func(t *testing.T) {
+		state := turnFixture("", 1)
+		before := state.Clone()
+		if _, _, err := rules.Apply(state, rules.Command{Type: "FINALIZAR_DIA", PlayerID: 1, Sequence: 1}); err == nil {
+			t.Fatal("se aceptó una partida sin modo de contador")
+		}
+		if state.Turn != before.Turn || state.ActivePlayer != before.ActivePlayer {
+			t.Fatal("la configuración ausente mutó el estado")
+		}
+	})
+}
+
+func turnFixture(mode model.TurnCounterMode, active model.PlayerID) model.GameState {
+	state := model.NewState(1, model.Config{TurnCounterMode: mode})
+	state.ActivePlayer = active
+	state.Players = []model.Player{{ID: 1}, {ID: 2}}
+	return state
 }
 
 func TestSiguienteJugadorIDsNoContiguos(t *testing.T) {

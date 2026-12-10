@@ -14,6 +14,7 @@ const (
 type Config struct {
 	TurnLimitMS        int64              `json:"limiteTurnoMs"`
 	MovementDirections MovementDirections `json:"direccionesMovimiento,omitempty"`
+	TurnCounterMode    TurnCounterMode    `json:"modoContadorTurnos,omitempty"`
 }
 
 // MovementDirections configures the grid connectivity without choosing an original-game value.
@@ -22,6 +23,13 @@ type MovementDirections uint8
 const (
 	FourMovementDirections  MovementDirections = 4
 	EightMovementDirections MovementDirections = 8
+)
+
+type TurnCounterMode string
+
+const (
+	TurnCounterPerPlayer TurnCounterMode = "por_jugador"
+	TurnCounterPerRound  TurnCounterMode = "por_ronda"
 )
 
 type GameState struct {
