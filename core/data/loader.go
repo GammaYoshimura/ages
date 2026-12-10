@@ -52,7 +52,7 @@ type Definitions struct {
 	Complete     map[string]bool
 }
 
-// Load lee los catálogos desde el directorio que proporciona el llamador.
+// Load lee y valida los catálogos y esquemas del directorio que proporciona el llamador.
 func Load(dir fs.FS) (Definitions, error) {
 	definitions := Definitions{Complete: make(map[string]bool)}
 	catalogs := []struct {
@@ -82,6 +82,9 @@ func loadCatalog(dir fs.FS, name string, content any) (bool, error) {
 	encoded, err := fs.ReadFile(dir, path)
 	if err != nil {
 		return false, fmt.Errorf("leer %s: %w", path, err)
+	}
+	if err := validateCatalog(dir, name, encoded); err != nil {
+		return false, err
 	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(encoded, &fields); err != nil {

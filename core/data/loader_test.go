@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -12,7 +13,7 @@ import (
 )
 
 func TestLoadFixtures(t *testing.T) {
-	definitions, err := data.Load(os.DirFS("../testdata"))
+	definitions, err := data.Load(fixtureFS(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,9 +37,8 @@ func TestLoadFixtures(t *testing.T) {
 }
 
 func TestLoadRechazaArchivoAusente(t *testing.T) {
-	dir := fstest.MapFS{
-		"terrenos.json": {Data: []byte(`{"completo":false,"terrenos":[]}`)},
-	}
+	dir := fixtureFS(t)
+	delete(dir, "recursos.json")
 	definitions, err := data.Load(dir)
 	if !errors.Is(err, fs.ErrNotExist) || !strings.Contains(err.Error(), "recursos.json") {
 		t.Fatalf("se esperaba el error por recursos.json ausente, se obtuvo %v", err)
@@ -46,4 +46,22 @@ func TestLoadRechazaArchivoAusente(t *testing.T) {
 	if definitions.Complete != nil {
 		t.Fatal("se devolvieron catálogos parciales")
 	}
+}
+
+func fixtureFS(t *testing.T) fstest.MapFS {
+	t.Helper()
+	dir := make(fstest.MapFS)
+	for _, catalog := range catalogNames {
+		for path, source := range map[string]string{
+			catalog + ".json":                     filepath.Join("..", "testdata", catalog+".json"),
+			"schemas/" + catalog + ".schema.json": filepath.Join(schemaDir, catalog+".schema.json"),
+		} {
+			content, err := os.ReadFile(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir[path] = &fstest.MapFile{Data: content}
+		}
+	}
+	return dir
 }
