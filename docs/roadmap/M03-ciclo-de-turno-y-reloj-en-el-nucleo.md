@@ -115,7 +115,7 @@
 - Archivos/módulos: core/rules/determinism_test.go
 - Dependencias: M3.10
 - Criterios de aceptación:
-  - 100 repeticiones con el mismo hash
+  - 100 repeticiones del mismo escenario y comandos producen el mismo hash
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestDeterminismo
 - Esfuerzo: S
