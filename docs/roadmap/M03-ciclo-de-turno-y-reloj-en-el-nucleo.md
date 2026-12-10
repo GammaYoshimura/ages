@@ -105,7 +105,7 @@
 - Archivos/módulos: core/rules/rendirse.go
 - Dependencias: M3.09
 - Criterios de aceptación:
-  - termina la partida con ganador
+  - con un único rival, termina la partida y lo declara ganador; no decide resultados ambiguos con varios rivales
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestRendirse
 - Esfuerzo: S

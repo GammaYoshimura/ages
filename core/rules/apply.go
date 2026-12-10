@@ -30,6 +30,11 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 			return state.Clone(), nil, err
 		}
 		return finalize(state, command)
+	case "RENDIRSE":
+		if err := validateForApply(state, command); err != nil {
+			return state.Clone(), nil, err
+		}
+		return surrender(state, command)
 	default:
 		return state.Clone(), nil, fmt.Errorf("comando desconocido: %q", command.Type)
 	}

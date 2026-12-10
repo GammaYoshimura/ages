@@ -143,6 +143,33 @@ func TestFinPartidaGancho(t *testing.T) {
 	}
 }
 
+func TestRendirse(t *testing.T) {
+	state := turnFixture(model.TurnCounterPerPlayer, 1)
+	result, emitted, err := rules.Apply(state, rules.Command{Type: "RENDIRSE", PlayerID: 1, Sequence: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Phase != model.PhaseEnd || result.Winner == nil || *result.Winner != 2 {
+		t.Fatalf("resultado de rendición = fase %q, ganador %v", result.Phase, result.Winner)
+	}
+	if len(emitted) != 1 || emitted[0].Type != events.MatchEnded || emitted[0].Winner == nil || *emitted[0].Winner != 2 {
+		t.Fatalf("evento de rendición = %+v", emitted)
+	}
+	if state.Phase != model.PhaseTurn || state.Winner != nil {
+		t.Fatal("RENDIRSE mutó el estado de entrada")
+	}
+}
+
+func TestRendirseAmbiguo(t *testing.T) {
+	state := model.NewState(1, model.Config{})
+	state.ActivePlayer = 1
+	state.Players = []model.Player{{ID: 1}, {ID: 2}, {ID: 3}}
+	result, emitted, err := rules.Apply(state, rules.Command{Type: "RENDIRSE", PlayerID: 1, Sequence: 1})
+	if err == nil || len(emitted) != 0 || result.Phase != model.PhaseTurn || result.Winner != nil {
+		t.Fatalf("rendición con varios rivales = estado %+v, eventos %+v, error %v", result, emitted, err)
+	}
+}
+
 func turnFixture(mode model.TurnCounterMode, active model.PlayerID) model.GameState {
 	state := model.NewState(1, model.Config{TurnCounterMode: mode})
 	state.ActivePlayer = active
