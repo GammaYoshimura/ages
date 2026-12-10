@@ -116,6 +116,7 @@
 - Dependencias: M9.10
 - Criterios de aceptación:
   - el jugador recibe su asiento
+  - los tokens de prueba se asocian explícitamente a asientos e IDs; no se crean cuentas
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestUnirse
 - Esfuerzo: S
