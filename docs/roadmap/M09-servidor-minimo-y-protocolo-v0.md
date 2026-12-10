@@ -74,6 +74,7 @@
 - Dependencias: M9.06
 - Criterios de aceptación:
   - superar el límite cierra la conexión
+  - tamaño y frecuencia son parámetros del handler; no se inventan umbrales de producción
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestLimites
 - Esfuerzo: S
