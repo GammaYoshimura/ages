@@ -23,6 +23,7 @@ type Seat struct {
 type Room struct {
 	mu             sync.Mutex
 	game           *inMemoryMatch
+	matchID        string
 	seats          []Seat
 	sequence       uint64
 	nextSubscriber uint64
@@ -32,6 +33,17 @@ type Room struct {
 }
 
 func NewRoom(state model.GameState, seatCount int) (*Room, error) {
+	return newRoom("", state, seatCount)
+}
+
+func NewRoomWithID(matchID string, state model.GameState, seatCount int) (*Room, error) {
+	if strings.TrimSpace(matchID) == "" {
+		return nil, fmt.Errorf("el identificador de partida no puede estar vacío")
+	}
+	return newRoom(matchID, state, seatCount)
+}
+
+func newRoom(matchID string, state model.GameState, seatCount int) (*Room, error) {
 	if seatCount < 1 {
 		return nil, fmt.Errorf("una sala necesita al menos un asiento")
 	}
@@ -39,7 +51,7 @@ func NewRoom(state model.GameState, seatCount int) (*Room, error) {
 	for index := range seats {
 		seats[index].Number = index
 	}
-	return &Room{game: &inMemoryMatch{state: state.Clone()}, seats: seats, subscribers: make(map[uint64]func(context.Context, []byte) error), queryCache: newReachableCache()}, nil
+	return &Room{game: &inMemoryMatch{state: state.Clone()}, matchID: matchID, seats: seats, subscribers: make(map[uint64]func(context.Context, []byte) error), queryCache: newReachableCache()}, nil
 }
 
 func (room *Room) Game() Match {

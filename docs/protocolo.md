@@ -12,7 +12,7 @@ Todo mensaje incluye versión, tipo y cuerpo:
 { "v": 0, "tipo": "ping", "cuerpo": {} }
 ```
 
-El jugador se obtiene de la sesión. El servidor fija `idJugador` y la marca temporal que usa el núcleo; no confía en valores enviados por el cliente ([D-04](decisiones.md#d-04), [03 §5.1](03-reglas-del-juego.md#51-reloj)). Ante discrepancias, reenvía `estado_completo`. Cada conexión tiene límites de tamaño y frecuencia.
+El jugador se obtiene de la sesión. El servidor fija `idJugador` y la marca temporal que usa el núcleo; no confía en valores enviados por el cliente ([D-04](decisiones.md#d-04), [03 §5.1](03-reglas-del-juego.md#51-reloj)). Ante una secuencia desfasada solicitada por `resincronizar`, reenvía `estado_completo` (D-28). Cada conexión tiene límites de tamaño y frecuencia.
 
 ## Cliente → servidor
 
@@ -60,6 +60,14 @@ Las consultas no cambian el estado y tienen un límite de frecuencia propio.
 
 ```json
 { "v": 0, "tipo": "ping", "cuerpo": { "marca": "latido-1" } }
+```
+
+### `resincronizar`
+
+El cliente comunica la última secuencia de estado que aplicó. Si no coincide con la secuencia del servidor, este devuelve `estado_completo`.
+
+```json
+{ "v": 0, "tipo": "resincronizar", "cuerpo": { "partidaId": "p-demo", "seqEstado": 40 } }
 ```
 
 ## Servidor → cliente

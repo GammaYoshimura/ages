@@ -100,6 +100,29 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 				}
 				continue
 			}
+			if envelope.Type == "resincronizar" {
+				var resyncRequest ResyncRequest
+				if json.Unmarshal(envelope.Body, &resyncRequest) != nil {
+					continue
+				}
+				var completeState []byte
+				_, err := loop.Submit(request.Context(), func(context.Context) error {
+					var needsResync bool
+					var resyncErr error
+					completeState, needsResync, resyncErr = room.ResyncMessage(resyncRequest, playerID)
+					if !needsResync {
+						completeState = nil
+					}
+					return resyncErr
+				})
+				if err != nil {
+					continue
+				}
+				if len(completeState) > 0 && writeMessage(request.Context(), completeState) != nil {
+					return
+				}
+				continue
+			}
 			if envelope.Type != "comando" {
 				continue
 			}
