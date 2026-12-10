@@ -1,0 +1,55 @@
+# 04 — Datos y base de datos
+
+## 4. Modelo de datos del juego
+
+### 4.1 Estado de la partida
+
+```
+GameState {
+  seed, rngState
+  turno: número de día
+  jugadorActivo
+  mapa: Tile[][]
+  unidades: Map<id, Unit>
+  edificios: Map<id, Building>
+  jugadores: Player[]       // recursos, edad, tecnologías, visión
+  config: { limiteTurnoMs: 60000, ... }
+  fase: "turno" | "fin"
+}
+```
+
+### 4.2 Tile
+Terreno (tipo, coste de movimiento, transitable, bonus de defensa), recurso opcional (tipo, cantidad), ocupante (unidad, edificio o ninguno).
+
+### 4.3 Unit
+Id, tipo, dueño, posición, vida actual y máxima, puntos de movimiento por turno y restantes, acciones restantes, orden persistente opcional, inventario si aplica.
+
+### 4.4 Building
+Id, tipo, dueño, posición y huella, vida, estado (en construcción o completo), cola de producción.
+
+Valores de cada tipo en `/data` como JSON **[COMPLETAR con el juego original]**, validados contra un esquema.
+
+### 4.5 Archivos de `/data` y política de pendientes
+
+- Archivos previstos: `terrenos.json`, `recursos.json`, `unidades.json`, `edificios.json`, `edades.json`, `tecnologias.json`, `ventajas.json` y `mapas/`, con sus esquemas en `data/schemas/`. Los nombres visibles viven en archivos de localización ([01 §13](01-vision-y-principios.md#13-ambientación-propia-y-propiedad-intelectual)).
+- Mientras falten valores, los archivos llevan `"completo": false` y listas vacías o valores `null`. El validador acepta `null` en **modo desarrollo** (con aviso) y los rechaza en **modo release**. Los tests usan datos ficticios de `core/testdata`, nunca de `/data` ([D-13](decisiones.md#d-13)).
+
+## 9. Base de datos (esquema inicial, PostgreSQL)
+
+Tablas mínimas (las migraciones se versionan en `/server/migrations`):
+
+- `usuarios` (id, tipo [invitado|cuenta], nombre, correo opcional, creado, ultimo_acceso, eliminado)
+- `credenciales_externas` (usuario_id, proveedor, id_externo)
+- `dispositivos` (usuario_id, plataforma, token_push, activo)
+- `ranking` (usuario_id, modo, puntuacion, partidas, victorias)
+- `partidas` (id, modo, estado, semilla, config jsonb, servidor_id, turno, jugador_activo, limite_turno_utc, creada, terminada, ganador)
+- `partida_jugadores` (partida_id, usuario_id | bot_perfil_id, asiento, resultado)
+- `comandos` (partida_id, seq, jugador, tipo, payload, ts)
+- `instantaneas` (partida_id, turno, estado bytea comprimido)
+- `servidores_partida` (id, direccion, capacidad, carga, ultimo_latido) — Fase 2
+- `notificaciones_cola` (id, usuario_id, tipo, payload, programada, enviada, intentos)
+- `bot_perfiles` (id, nombre, avatar, estilo, nivel, parametros jsonb) y `perfil_humano_agregado` (estadísticas anónimas para entrenar bots)
+
+Índices por `(estado, limite_turno_utc)` para localizar turnos que vencen, por `(servidor_id, estado)` y por `(partida_id, seq)`.
+
+Copia de seguridad: ver [10 §Copias de seguridad](10-despliegue-y-operacion.md#copias-de-seguridad).
