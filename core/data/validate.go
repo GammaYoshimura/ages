@@ -8,19 +8,19 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-func validateCatalog(dir fs.FS, name string, encoded []byte) error {
+func validateCatalog(dir fs.FS, name string, encoded []byte) (any, error) {
 	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(encoded))
 	if err != nil {
-		return fmt.Errorf("leer JSON de %s.json: %w", name, err)
+		return nil, fmt.Errorf("leer JSON de %s.json: %w", name, err)
 	}
 	path := "schemas/" + name + ".schema.json"
 	file, err := fs.ReadFile(dir, path)
 	if err != nil {
-		return fmt.Errorf("leer %s: %w", path, err)
+		return nil, fmt.Errorf("leer %s: %w", path, err)
 	}
 	schemaDoc, err := jsonschema.UnmarshalJSON(bytes.NewReader(file))
 	if err != nil {
-		return fmt.Errorf("leer JSON de %s: %w", path, err)
+		return nil, fmt.Errorf("leer JSON de %s: %w", path, err)
 	}
 
 	compiler := jsonschema.NewCompiler()
@@ -28,14 +28,14 @@ func validateCatalog(dir fs.FS, name string, encoded []byte) error {
 	compiler.UseLoader(jsonschema.SchemeURLLoader{})
 	schemaURL := "https://edades.invalid/" + path
 	if err := compiler.AddResource(schemaURL, schemaDoc); err != nil {
-		return fmt.Errorf("registrar %s: %w", path, err)
+		return nil, fmt.Errorf("registrar %s: %w", path, err)
 	}
 	schema, err := compiler.Compile(schemaURL)
 	if err != nil {
-		return fmt.Errorf("compilar %s: %w", path, err)
+		return nil, fmt.Errorf("compilar %s: %w", path, err)
 	}
 	if err := schema.Validate(doc); err != nil {
-		return fmt.Errorf("validar %s.json: %w", name, err)
+		return nil, fmt.Errorf("validar %s.json: %w", name, err)
 	}
-	return nil
+	return doc, nil
 }
