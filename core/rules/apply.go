@@ -9,7 +9,10 @@ import (
 )
 
 type Command struct {
-	Type string `json:"comando"`
+	Type     string         `json:"comando"`
+	PlayerID model.PlayerID `json:"idJugador"`
+	UnitID   *model.UnitID  `json:"idUnidad,omitempty"`
+	Sequence uint64         `json:"seq"`
 }
 
 // Apply valida el tipo de comando y devuelve un estado aislado para mutaciones posteriores.

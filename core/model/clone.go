@@ -39,6 +39,10 @@ func (state GameState) Clone() GameState {
 	clone.Players = slices.Clone(state.Players)
 	for index := range clone.Players {
 		player := &clone.Players[index]
+		if player.LastSequence != nil {
+			lastSequence := *player.LastSequence
+			player.LastSequence = &lastSequence
+		}
 		player.Resources = maps.Clone(player.Resources)
 		player.Technologies = slices.Clone(player.Technologies)
 		player.Vision = slices.Clone(player.Vision)

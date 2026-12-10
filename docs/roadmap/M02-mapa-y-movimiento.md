@@ -133,6 +133,7 @@
 - Dependencias: M2.12
 - Criterios de aceptación:
   - rechaza con motivo y sin mutar el estado
+  - valida turno activo, propiedad de unidad y duplicados de `seq`
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestValidacionComun
 - Esfuerzo: S
