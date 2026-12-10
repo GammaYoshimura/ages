@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "$0")/.."
 
+./scripts/check-layout.sh
 go build ./...
 
 packages=$(go list ./...)

@@ -67,3 +67,5 @@ Decisión (propietario): **Go solo en el backend.** El núcleo de simulación (`
 ```
 
 Convenciones de nombres: ver [D-03](decisiones.md#d-03). El servidor tiene un único proyecto Go con módulos activables por configuración (`-modo=todo | lobby | partida`), descrito en [05](05-servidor-lobby-y-partidas.md).
+
+La estructura de `client-flutter` se incorpora cuando el juego funcione correctamente en la web. Hasta entonces, el trabajo se limita al servidor y al cliente web.

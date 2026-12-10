@@ -18,8 +18,8 @@
 - Esfuerzo: S
 
 ### M0.02 — Estructura de carpetas
-- Descripción: Crear los directorios de la estructura de 02-arquitectura con un `.gitkeep`
-- Archivos/módulos: core/, server/, client-web/, client-flutter/, data/, tools/, deploy/, docs/
+- Descripción: Crear los directorios de la estructura inicial de [02 §3](../02-arquitectura.md#3-estructura-del-repositorio) y conservar los directorios vacíos con un `.gitkeep`
+- Archivos/módulos: core/, server/, client-web/, data/, tools/, deploy/, docs/, scripts/check-layout.sh
 - Dependencias: M0.01
 - Criterios de aceptación:
   - `scripts/check-layout.sh` confirma que existen todas las carpetas
