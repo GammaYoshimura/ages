@@ -36,7 +36,7 @@ func TestAlcance(t *testing.T) {
 	if err := match.RegisterCoreQueries(registry); err != nil {
 		t.Fatal(err)
 	}
-	handler, err := match.CommandWebSocketHandler(room, loop, 1, registry, match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5})
+	handler, err := match.CommandWebSocketHandler(room, loop, 1, registry, match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5, MaxQueriesPerSecond: 5})
 	if err != nil {
 		t.Fatal(err)
 	}

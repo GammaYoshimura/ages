@@ -100,6 +100,12 @@ Las consultas no cambian el estado y tienen un límite de frecuencia propio.
 { "v": 0, "tipo": "respuesta_consulta", "cuerpo": { "idConsulta": "q-4", "valido": false, "motivo": "casilla no disponible" } }
 ```
 
+Si una consulta supera su límite de frecuencia, el servidor responde con `error_consulta` y conserva `idConsulta` para asociar el error ([D-27](decisiones.md#d-27)):
+
+```json
+{ "v": 0, "tipo": "error_consulta", "cuerpo": { "idConsulta": "q-5", "codigo": "LIMITE_DE_FRECUENCIA", "motivo": "límite de consultas por segundo excedido" } }
+```
+
 Los resultados son ejemplos de forma del mensaje, no valores del juego. En particular, los valores de combate y colocación siguen pendientes en `/data`.
 
 ### `cambio_turno`

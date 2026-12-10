@@ -38,7 +38,7 @@ func TestProtocoloMover(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	limits := match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5}
+	limits := match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5, MaxQueriesPerSecond: 5}
 	playerOneHandler, err := match.CommandWebSocketHandler(room, loop, 1, registry, limits)
 	if err != nil {
 		t.Fatal(err)

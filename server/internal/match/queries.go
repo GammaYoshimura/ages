@@ -27,6 +27,22 @@ type QueryResponse struct {
 	Tiles   []ReachableTile `json:"casillas"`
 }
 
+type QueryErrorMessage struct {
+	QueryID string `json:"idConsulta"`
+	Code    string `json:"codigo"`
+	Reason  string `json:"motivo"`
+}
+
+const QueryRateLimitCode = "LIMITE_DE_FRECUENCIA"
+
+func QueryErrorEnvelope(queryID, code, reason string) ([]byte, error) {
+	body, err := json.Marshal(QueryErrorMessage{QueryID: queryID, Code: code, Reason: reason})
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(Envelope{Version: ProtocolVersion, Type: "error_consulta", Body: body})
+}
+
 func RegisterCoreQueries(registry *Registry) error {
 	return registry.Register("consulta", func(ctx context.Context, room *Room, body json.RawMessage) (json.RawMessage, error) {
 		playerID, ok := playerIDFromContext(ctx)

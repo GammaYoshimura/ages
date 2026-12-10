@@ -45,6 +45,11 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 		unsubscribe := room.SubscribeEvents(writeMessage)
 		defer unsubscribe()
 		connection.SetReadLimit(limits.MaxMessageBytes)
+		queryLimiter, err := NewQueryRateLimiter(limits.MaxQueriesPerSecond)
+		if err != nil {
+			_ = connection.Close(websocket.StatusInternalError, "configuración de límite inválida")
+			return
+		}
 		windowStart := time.Now()
 		messages := 0
 		for {
@@ -75,6 +80,15 @@ func CommandWebSocketHandler(room *Room, loop *CommandLoop, playerID model.Playe
 				continue
 			}
 			if envelope.Type == "consulta" {
+				var query QueryMessage
+				_ = json.Unmarshal(envelope.Body, &query)
+				if !queryLimiter.Allow(now) {
+					encoded, encodeErr := QueryErrorEnvelope(query.QueryID, QueryRateLimitCode, "límite de consultas por segundo excedido")
+					if encodeErr != nil || writeMessage(request.Context(), encoded) != nil {
+						return
+					}
+					continue
+				}
 				ctx := withPlayerID(request.Context(), playerID)
 				body, err := registry.Dispatch(ctx, room, envelope)
 				if err != nil {

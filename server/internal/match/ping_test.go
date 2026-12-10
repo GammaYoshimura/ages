@@ -10,7 +10,7 @@ import (
 )
 
 func TestPingPong(t *testing.T) {
-	connection := limitedTestConnection(t, match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5})
+	connection := limitedTestConnection(t, match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5, MaxQueriesPerSecond: 5})
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	if err := connection.Write(ctx, websocket.MessageText, []byte(`{"v":0,"tipo":"ping","cuerpo":{"marca":"latido-1"}}`)); err != nil {

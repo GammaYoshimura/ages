@@ -13,7 +13,7 @@ import (
 
 func TestLimites(t *testing.T) {
 	t.Run("tamaño", func(t *testing.T) {
-		connection := limitedTestConnection(t, match.ConnectionLimits{MaxMessageBytes: 4, MaxMessagesPerSecond: 10})
+		connection := limitedTestConnection(t, match.ConnectionLimits{MaxMessageBytes: 4, MaxMessagesPerSecond: 10, MaxQueriesPerSecond: 5})
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 		if err := connection.Write(ctx, websocket.MessageText, []byte("demasiado")); err != nil {
@@ -25,7 +25,7 @@ func TestLimites(t *testing.T) {
 	})
 
 	t.Run("frecuencia", func(t *testing.T) {
-		connection := limitedTestConnection(t, match.ConnectionLimits{MaxMessageBytes: 64, MaxMessagesPerSecond: 1})
+		connection := limitedTestConnection(t, match.ConnectionLimits{MaxMessageBytes: 64, MaxMessagesPerSecond: 1, MaxQueriesPerSecond: 5})
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 		for range 2 {
