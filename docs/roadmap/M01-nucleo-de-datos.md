@@ -30,6 +30,7 @@
 
 ### M1.03 — RNG con semilla (implementación propia)
 - Descripción: PCG propio, no `math/rand`, para que la secuencia no cambie entre versiones de Go
+- Variante aprobada: PCG32 XSH-RR con estado de 64 bits, selector de flujo fijo `54` e inicialización de `pcg32_srandom_r`. La semilla `42` reproduce la salida publicada de [`pcg32-demo`](https://www.pcg-random.org/using-pcg-c-basic.html).
 - Archivos/módulos: core/rng/rng.go
 - Dependencias: M1.02
 - Criterios de aceptación:

@@ -24,6 +24,7 @@ Fecha de todas las entradas: 2026-12-10. Las decisiones del propietario del orig
 | <a id="d-19"></a>D-19 | `GOMEMLIMIT` es un límite blando; `MemoryMax` de systemd es duro | `MemoryMax` mayor que `GOMEMLIMIT`; valor concreto **[por medir]** en M21 | Evitar que systemd mate el proceso por un pico normal |
 | <a id="d-20"></a>D-20 | M0.01 exige ejecutar la CI, pero el script completo llega en M0.09 | CI inicial en [M0.01](roadmap/M00-base-del-proyecto.md#m001--inicializar-repositorio-y-módulo-go) | Verificar cada micromilestone desde el primer commit |
 | <a id="d-21"></a>D-21 | M0.02 incluía el directorio del cliente definitivo en la estructura inicial | Aplicar la decisión del propietario sobre el momento de incorporar esa estructura, en [02 §3](02-arquitectura.md#3-estructura-del-repositorio) | Completar el juego web primero |
+| <a id="d-22"></a>D-22 | La familia PCG admite distintas secuencias para una misma semilla | Usar la variante y el flujo aprobados por el propietario en [M1.03](roadmap/M01-nucleo-de-datos.md#m103--rng-con-semilla-implementación-propia) | Fijar una secuencia reproducible y comprobable contra la referencia |
 
 ## Propuestas a confirmar por el propietario
 
