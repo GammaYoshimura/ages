@@ -132,4 +132,15 @@
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+### Lista de comprobación
+
+- [x] Repositorio `edades`, módulo Go y estructura inicial verificados (M0.01–M0.03).
+- [x] Objetivos básicos de Make, versión del ejecutable y compilación cruzada verificados (M0.04–M0.06). El binario estático ejecutó `-version` en el servidor ARM64.
+- [x] Linters, pureza del núcleo y CI completa en verde (M0.07–M0.09). La prueba de pureza rechazó una importación de `net` y una referencia a `time.Now` introducidas temporalmente.
+- [x] Hook opcional y guía de contribución verificados (M0.10–M0.11). El hook bloqueó un push con la CI rota y lo permitió tras corregirlo.
+- [x] Regresión de cierre con `make test` y `./scripts/ci.sh` en una copia limpia (M0.12).
+
+### Pendientes
+
+- El modelo de juego y la carga de datos corresponden a [M1](M01-nucleo-de-datos.md).
+- `ages.albertosolar.me` tiene Caddy y un certificado de origen de Let's Encrypt. La respuesta provisional es HTTP 503 hasta que se despliegue el servidor HTTP de [M9](M09-servidor-minimo-y-protocolo-v0.md). El servidor tiene 4 GiB de swap y `vm.swappiness=10`.
