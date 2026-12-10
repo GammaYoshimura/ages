@@ -13,6 +13,7 @@ const (
 	ErrorDuplicate   ErrorCode = "COMANDO_DUPLICADO"
 	ErrorForeignUnit ErrorCode = "UNIDAD_AJENA"
 	ErrorTimeExpired ErrorCode = "TIEMPO_AGOTADO"
+	ErrorUnreachable ErrorCode = "NO_ALCANZABLE"
 )
 
 // CommandError provides a stable protocol code and a readable reason.

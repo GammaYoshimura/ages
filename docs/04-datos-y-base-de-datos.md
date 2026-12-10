@@ -13,12 +13,14 @@ GameState {
   unidades: Map<id, Unit>
   edificios: Map<id, Building>
   jugadores: Player[]       // recursos, edad, tecnologías, visión
-  config: { limiteTurnoMs: 60000, ... }
+  config: { limiteTurnoMs: 60000, direccionesMovimiento: 4 o 8, ... }
   fase: "turno" | "fin"
 }
 ```
 
 Las instantáneas usan JSON determinista con un sobre que contiene `version` (inicialmente `1`) y `estado`. Un mismo estado produce los mismos bytes y las versiones desconocidas se rechazan. La compresión de las instantáneas persistidas se incorpora en [M13](roadmap/M13-persistencia-en-postgresql.md).
+
+`direccionesMovimiento` debe configurarse como `4` u `8` para poder mover. La selección que corresponda al original sigue pendiente en [P-10](pendientes-del-original.md#derivados-no-marcados-pero-necesarios-para-implementar).
 
 ### 4.2 Tile
 Terreno (tipo, coste de movimiento, transitable, bonus de defensa), recurso opcional (tipo, cantidad), ocupante (unidad, edificio o ninguno).

@@ -12,8 +12,17 @@ const (
 )
 
 type Config struct {
-	TurnLimitMS int64 `json:"limiteTurnoMs"`
+	TurnLimitMS        int64              `json:"limiteTurnoMs"`
+	MovementDirections MovementDirections `json:"direccionesMovimiento,omitempty"`
 }
+
+// MovementDirections configures the grid connectivity without choosing an original-game value.
+type MovementDirections uint8
+
+const (
+	FourMovementDirections  MovementDirections = 4
+	EightMovementDirections MovementDirections = 8
+)
 
 type GameState struct {
 	Seed         uint64                  `json:"semilla"`

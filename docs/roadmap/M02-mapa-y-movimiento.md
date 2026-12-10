@@ -144,6 +144,7 @@
 - Dependencias: M2.13
 - Criterios de aceptación:
   - tras mover, la posición y los puntos restantes son correctos
+  - el coste usa las direcciones configuradas para la partida; sin configuración válida, se rechaza
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestMover
 - Esfuerzo: M

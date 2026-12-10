@@ -6,11 +6,11 @@ import (
 	"edades/core/model"
 )
 
-type Directions uint8
+type Directions = model.MovementDirections
 
 const (
-	FourDirections  Directions = 4
-	EightDirections Directions = 8
+	FourDirections  Directions = model.FourMovementDirections
+	EightDirections Directions = model.EightMovementDirections
 )
 
 var orthogonalOffsets = [...]model.Pos{
