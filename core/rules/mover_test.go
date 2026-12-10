@@ -1,6 +1,7 @@
 package rules_test
 
 import (
+	"crypto/sha256"
 	"errors"
 	"reflect"
 	"testing"
@@ -98,10 +99,25 @@ func TestMoverInvalidoNoCambiaEntrada(t *testing.T) {
 	state.Units[1] = model.Unit{ID: 1, Owner: 1, Position: model.Pos{}, MovementLeft: 1}
 	command := rules.Command{Type: "MOVER", PlayerID: 1, UnitID: ptr(model.UnitID(1)), Destination: &destination, Sequence: 1}
 	before := state.Clone()
-	_, _, err := rules.Apply(state, command)
+	beforeBytes, err := model.EncodeState(before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	beforeHash := sha256.Sum256(beforeBytes)
+	result, events, err := rules.Apply(state, command)
 	var commandErr *rules.CommandError
 	if !errors.As(err, &commandErr) || commandErr.Code != rules.ErrorUnreachable {
 		t.Fatalf("Apply() error = %v, se esperaba NO_ALCANZABLE", err)
+	}
+	if len(events) != 0 {
+		t.Fatalf("el movimiento rechazado generó eventos: %+v", events)
+	}
+	resultBytes, err := model.EncodeState(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resultHash := sha256.Sum256(resultBytes); resultHash != beforeHash {
+		t.Fatalf("el hash del estado cambió tras el rechazo: antes %x, después %x", beforeHash, resultHash)
 	}
 	if !reflect.DeepEqual(state, before) {
 		t.Fatal("el movimiento rechazado mutó el estado de entrada")
