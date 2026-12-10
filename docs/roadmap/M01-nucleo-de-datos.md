@@ -185,4 +185,15 @@
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+### Lista de comprobación
+
+- [x] Identificadores y posiciones tipados, contador de IDs determinista y RNG verificado contra los vectores de referencia (M1.01–M1.05).
+- [x] Estado inicial, modelos de juego, clonado profundo e instantáneas reproducibles (M1.06–M1.09).
+- [x] Siete esquemas válidos, catálogos de `/data` marcados como incompletos y catálogos ficticios separados para las pruebas (M1.10–M1.12).
+- [x] Carga tipada, errores de validación que indican el archivo y el campo, y modos de desarrollo y release comprobados con el validador de línea de comandos (M1.13–M1.16).
+- [x] Regresión de cierre en un clon limpio con `make test`, pruebas de determinismo del RNG y del codec, y `./scripts/ci.sh` completo (M1.17).
+
+### Pendientes
+
+- Los siete catálogos de `/data` tienen `completo: false` y contenido vacío. Los valores que faltan siguen en [pendientes-del-original.md](../pendientes-del-original.md).
+- La rejilla, la carga de mapas y las primeras pruebas de movimiento corresponden a [M2](M02-mapa-y-movimiento.md).
