@@ -5,6 +5,8 @@ cd -- "$(dirname -- "$0")/.."
 
 ./scripts/check-layout.sh
 
+(cd client-web && npm ci && npm run test && npm run build)
+
 unformatted=$(gofmt -l core server tools)
 if [[ -n "$unformatted" ]]; then
   printf 'Ejecuta make fmt para formatear estos archivos:\n%s\n' "$unformatted" >&2
