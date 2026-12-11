@@ -19,6 +19,7 @@ type Command struct {
 	NowMS            *int64                     `json:"-"`
 	CalculatedDamage *int                       `json:"-"`
 	AttackRange      data.AttackRangeDefinition `json:"-"`
+	CounterPolicy    CounterPolicy              `json:"-"`
 }
 
 // Apply valida el tipo de comando y devuelve un estado aislado para mutaciones posteriores.
@@ -43,6 +44,19 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 		}}
 		if _, targetStillAlive := result.Units[targetID]; !targetStillAlive {
 			emitted = append(emitted, events.Event{Type: events.UnitDied, UnitID: targetID})
+		}
+		counterDamage, countered, counterErr := applyCounterPolicy(&result, command, command.CounterPolicy)
+		if counterErr != nil {
+			return state.Clone(), nil, counterErr
+		}
+		if countered {
+			counterAttackerID, counterTargetID := targetID, attackerID
+			emitted = append(emitted, events.Event{
+				Type: events.Damage, AttackerID: &counterAttackerID, TargetID: &counterTargetID, AppliedDamage: &counterDamage,
+			})
+			if _, attackerStillAlive := result.Units[attackerID]; !attackerStillAlive {
+				emitted = append(emitted, events.Event{Type: events.UnitDied, UnitID: attackerID})
+			}
 		}
 		return result, emitted, nil
 	case "FINALIZAR_DIA":

@@ -96,10 +96,11 @@
 
 ### M4.09 — Gancho de contraataque
 - Descripción: Interfaz `CounterPolicy`, desactivada por defecto (P-04)
-- Archivos/módulos: core/rules/counter.go
+- Archivos/módulos: core/rules/counter.go, core/rules/apply.go
 - Dependencias: M4.08
 - Criterios de aceptación:
   - con la política activa el defensor responde
+  - sin política configurada no hay contraataque
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestContraataqueGancho
 - Esfuerzo: S

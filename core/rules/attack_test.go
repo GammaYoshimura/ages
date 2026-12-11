@@ -99,6 +99,37 @@ func TestApplyAttackKillsUnitFreesTileAndEmitsEventsInOrder(t *testing.T) {
 	}
 }
 
+func TestApplyAttackRunsInjectedCounterPolicy(t *testing.T) {
+	state := attackTestState()
+	attackerID, targetID := model.UnitID(1), model.UnitID(2)
+	damage := 3
+	minimum, maximum := 1, 2
+	metric := data.DistanceManhattan
+	command := rules.Command{
+		Type: "ATACAR", PlayerID: 1, UnitID: &attackerID, TargetID: &targetID,
+		CalculatedDamage: &damage,
+		AttackRange:      data.AttackRangeDefinition{Metric: &metric, Minimum: &minimum, Maximum: &maximum},
+		CounterPolicy:    fixedCounterPolicy{damage: 2},
+	}
+
+	result, emitted, err := rules.Apply(state, command)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Units[attackerID].Health != 8 || result.Units[targetID].Health != 7 {
+		t.Fatalf("vida tras contraataque: atacante=%d defensor=%d", result.Units[attackerID].Health, result.Units[targetID].Health)
+	}
+	if len(emitted) != 2 || emitted[0].Type != "DAÑO" || emitted[1].Type != "DAÑO" || emitted[1].AttackerID == nil || *emitted[1].AttackerID != targetID || emitted[1].TargetID == nil || *emitted[1].TargetID != attackerID || emitted[1].AppliedDamage == nil || *emitted[1].AppliedDamage != 2 {
+		t.Fatalf("eventos de contraataque inesperados: %+v", emitted)
+	}
+}
+
+type fixedCounterPolicy struct{ damage int }
+
+func (policy fixedCounterPolicy) CounterDamage(_ *model.GameState, _, _ model.Unit) (int, bool, error) {
+	return policy.damage, true, nil
+}
+
 func TestApplyAttackRejectsInvalidTargetWithoutMutation(t *testing.T) {
 	state := attackTestState()
 	attackerID, targetID := model.UnitID(1), model.UnitID(3)
