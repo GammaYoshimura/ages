@@ -3,6 +3,7 @@ package data_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
@@ -17,6 +18,24 @@ func TestSchemasValidos(t *testing.T) {
 		t.Run(catalog, func(t *testing.T) {
 			compileSchema(t, catalog)
 		})
+	}
+}
+
+func TestEsquemaMapaV1(t *testing.T) {
+	schema := compileSchema(t, "mapa")
+	valid, err := jsonschema.UnmarshalJSON(strings.NewReader(`{"version":1,"metadatos":{"id":"mapa-prueba","tipo":"partida","nombre":"Mapa de prueba"},"terrenos":[["terreno-ficticio"]],"recursos":[[null]],"colocacionesIniciales":[{"jugador":1,"tipo":"unidad","idCatalogo":"unidad-ficticia","posicion":{"x":0,"y":0}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := schema.Validate(valid); err != nil {
+		t.Fatalf("el mapa válido no cumple el esquema: %v", err)
+	}
+	invalid, err := jsonschema.UnmarshalJSON(strings.NewReader(`{"version":2,"metadatos":{"id":"mapa-prueba","tipo":"otro","nombre":"Mapa"},"terrenos":[["terreno-ficticio"]]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := schema.Validate(invalid); err == nil {
+		t.Fatal("el esquema aceptó una versión o tipo de mapa no válido")
 	}
 }
 

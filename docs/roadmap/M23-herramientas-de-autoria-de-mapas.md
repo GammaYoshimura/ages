@@ -21,6 +21,8 @@
 - Tests: carga, compatibilidad y rechazo de mapas inválidos.
 - Esfuerzo: M
 
+Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `historia`), `nombre` y `descripcion` opcional; matrices `terrenos` y `recursos`; y `colocacionesIniciales` con referencias a catálogo y posición. El detalle normativo vive en [04 §4.2](../04-datos-y-base-de-datos.md#42-tile) y D-34/D-35.
+
 ### M23.02 — Validación de contenido de mapas
 - Descripción: Validar dimensiones, referencias, posiciones y metadatos del formato de M23.01 desde el validador de datos.
 - Archivos/módulos: tools/validador-datos, core/data, data/schemas.

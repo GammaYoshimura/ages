@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://edades.invalid/schemas/mapa.schema.json",
+  "title": "Mapa y escenario de edades",
+  "type": "object",
+  "required": ["version", "metadatos", "terrenos"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "metadatos": {
+      "type": "object",
+      "required": ["id", "tipo", "nombre"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "tipo": { "enum": ["partida", "historia"] },
+        "nombre": { "type": "string", "minLength": 1 },
+        "descripcion": { "type": "string" }
+      }
+    },
+    "terrenos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "recursos": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["tipo", "cantidad"],
+              "additionalProperties": false,
+              "properties": {
+                "tipo": { "type": "string", "minLength": 1 },
+                "cantidad": { "type": "integer", "minimum": 1 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "colocacionesIniciales": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["jugador", "tipo", "idCatalogo", "posicion"],
+        "additionalProperties": false,
+        "properties": {
+          "jugador": { "type": "integer", "minimum": 1 },
+          "tipo": { "enum": ["unidad", "edificio"] },
+          "idCatalogo": { "type": "string", "minLength": 1 },
+          "posicion": {
+            "type": "object",
+            "required": ["x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "x": { "type": "integer", "minimum": 0 },
+              "y": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

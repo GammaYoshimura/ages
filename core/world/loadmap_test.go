@@ -39,6 +39,24 @@ func TestCargarMapa(t *testing.T) {
 	}
 }
 
+func TestCargarDocumentoMapaVersionado(t *testing.T) {
+	encoded := `{"version":1,"metadatos":{"id":"bosque-prueba","tipo":"historia","nombre":"Bosque de prueba","descripcion":"escenario ficticio"},"terrenos":[["terreno-ficticio-a","terreno-ficticio-a"]],"recursos":[[null,{"tipo":"recurso-ficticio-a","cantidad":2}]],"colocacionesIniciales":[{"jugador":1,"tipo":"unidad","idCatalogo":"unidad-ficticia-a","posicion":{"x":0,"y":0}}]}`
+	terrains := map[string]model.Terrain{"terreno-ficticio-a": {Type: "terreno-ficticio-a"}}
+	document, err := world.LoadMapDocument(fstest.MapFS{"mapa.json": {Data: []byte(encoded)}}, "mapa.json", terrains)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if document.Version != 1 || document.Metadata == nil || document.Metadata.Type != "historia" || document.Metadata.ID != "bosque-prueba" {
+		t.Fatalf("metadatos cargados = %+v, versión %d", document.Metadata, document.Version)
+	}
+	if len(document.InitialPlacements) != 1 || document.InitialPlacements[0].CatalogID != "unidad-ficticia-a" || document.InitialPlacements[0].Position != (model.Pos{X: 0, Y: 0}) {
+		t.Fatalf("colocaciones iniciales cargadas = %+v", document.InitialPlacements)
+	}
+	if got := document.Grid[0][1].Resource; got == nil || got.Amount != 2 {
+		t.Fatalf("recurso del mapa = %+v", got)
+	}
+}
+
 func TestCargarMapaRechazaEntradaInvalida(t *testing.T) {
 	terrains := map[string]model.Terrain{"terreno-ficticio-a": {Type: "terreno-ficticio-a"}}
 	for _, test := range []struct {
@@ -50,6 +68,7 @@ func TestCargarMapaRechazaEntradaInvalida(t *testing.T) {
 		{"terreno desconocido", `{"terrenos":[["terreno-ausente"]]}`, "terreno desconocido"},
 		{"campo inesperado", `{"terrenos":[["terreno-ficticio-a"]],"unidades":[]}`, "unknown field"},
 		{"filas de recursos desalineadas", `{"terrenos":[["terreno-ficticio-a"]],"recursos":[[],[]]}`, "recursos tiene 2 filas"},
+		{"matriz de recursos vacía", `{"terrenos":[["terreno-ficticio-a"]],"recursos":[]}`, "recursos tiene 0 filas"},
 		{"fila de recursos irregular", `{"terrenos":[["terreno-ficticio-a"]],"recursos":[[{"tipo":"recurso-ficticio","cantidad":1},null]]}`, "fila 0 de recursos"},
 		{"recurso sin cantidad positiva", `{"terrenos":[["terreno-ficticio-a"]],"recursos":[[{"tipo":"recurso-ficticio","cantidad":0}]]}`, "recurso no válido"},
 	} {
