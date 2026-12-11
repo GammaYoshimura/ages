@@ -118,10 +118,11 @@
 
 ### M4.11 — Estimación de daño
 - Descripción: `EstimateDamage` devuelve el rango mínimo-máximo sin usar el RNG
-- Archivos/módulos: core/rules/estimate.go
+- Archivos/módulos: core/rules/estimate.go, core/rules/damage_factor.go
 - Dependencias: M4.10
 - Criterios de aceptación:
   - el daño real siempre cae en el rango estimado en 1000 ataques
+  - el estimador no recibe estado ni consume RNG
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestEstimacionContenida
 - Esfuerzo: M

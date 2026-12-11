@@ -25,3 +25,16 @@ func RandomDamageFactor(state *model.GameState, value data.FloatRange) (float64,
 	state.RNGState = generator.State()
 	return minimum + unit*(maximum-minimum), nil
 }
+
+// CalculateDamageWithFactor applies a random multiplier to already calculated base damage.
+func CalculateDamageWithFactor(baseDamage int, factor float64) (int, error) {
+	if baseDamage < 0 || math.IsNaN(factor) || math.IsInf(factor, 0) || factor < 0 {
+		return 0, fmt.Errorf("daño base o factor aleatorio no válido")
+	}
+	result := math.Floor(float64(baseDamage) * factor)
+	maxInt := int(^uint(0) >> 1)
+	if math.IsInf(result, 0) || result >= float64(maxInt) {
+		return 0, fmt.Errorf("daño calculado fuera de rango")
+	}
+	return int(result), nil
+}
