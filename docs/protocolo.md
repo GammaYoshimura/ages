@@ -90,10 +90,10 @@ El cliente comunica la última secuencia de estado que aplicó. Si no coincide c
 { "v": 0, "tipo": "eventos", "cuerpo": { "seqEstado": 41, "eventos": [ { "evento": "UNIDAD_MOVIDA", "idUnidad": 7, "origen": { "x": 3, "y": 3 }, "destino": { "x": 4, "y": 3 }, "camino": [ { "x": 3, "y": 3 }, { "x": 4, "y": 3 } ] } ] } }
 ```
 
-Un ataque emite `DAÑO` con el daño realmente aplicado. Si el objetivo queda derrotado, después se emite `UNIDAD_MUERTA`.
+Un ataque emite `DAÑO` con el daño realmente aplicado y `accionConsumida: true` para sincronizar la acción del atacante. Si el objetivo queda derrotado, después se emite `UNIDAD_MUERTA`.
 
 ```json
-{ "v": 0, "tipo": "eventos", "cuerpo": { "seqEstado": 42, "eventos": [ { "evento": "DAÑO", "idAtacante": 7, "idObjetivo": 8, "daño": 5 } ] } }
+{ "v": 0, "tipo": "eventos", "cuerpo": { "seqEstado": 42, "eventos": [ { "evento": "DAÑO", "idAtacante": 7, "idObjetivo": 8, "daño": 5, "accionConsumida": true } ] } }
 ```
 
 ### `error_comando`

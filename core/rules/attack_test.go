@@ -61,7 +61,7 @@ func TestApplyDispatchesAttackUsingServerCalculatedDamage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(encoded) != `{"evento":"DAÑO","idAtacante":1,"idObjetivo":2,"daño":3}` {
+	if string(encoded) != `{"evento":"DAÑO","idAtacante":1,"idObjetivo":2,"daño":3,"accionConsumida":true}` {
 		t.Fatalf("JSON de DAÑO inesperado: %s", encoded)
 	}
 }

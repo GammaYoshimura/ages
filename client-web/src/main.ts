@@ -7,6 +7,15 @@ import { drawEntities } from "./render/entities";
 import { drawReachableCells, reachablePositions, requestReach } from "./ui/reach";
 import { pickCell, pointerToCanvasPoint, unitAt, drawSelectedCell } from "./ui/select";
 import { sendMoveCommand } from "./ui/move";
+import {
+  drawAttackTargets,
+  parseDamageEstimate,
+  requestAttackTargets,
+  requestDamageEstimate,
+  sendAttackCommand,
+  targetIDs,
+} from "./ui/attack";
+import type { DamageEstimate } from "./ui/attack";
 import { createEndTurnButton, sendEndTurnCommand } from "./ui/endturn";
 import { createDemoMatch, inviteURL, joinMessage, type CreatedMatch } from "./ui/lobby";
 import "./style.css";
@@ -38,6 +47,10 @@ function mount(root: HTMLElement): void {
   canvas.className = "game-board";
   canvas.setAttribute("aria-label", "Mapa isométrico de la partida");
   board.append(canvas);
+  const hoverHint = document.createElement("p");
+  hoverHint.className = "attack-hint";
+  hoverHint.setAttribute("aria-live", "polite");
+  board.append(hoverHint);
   root.replaceChildren(header, notice, controls, status, board);
 
   const params = new URLSearchParams(location.search);
@@ -93,15 +106,38 @@ function mount(root: HTMLElement): void {
     let commandSequence = 0;
     let querySequence = 0;
     let pendingQuery = "";
+    const combatQueries = new Map<string, { kind: "targets"; unitID: number } | { kind: "estimate"; targetID: number }>();
     let selectedUnit: number | null = null;
     let reachable: Array<{ x: number; y: number }> = [];
+    let attackMode = false;
+    let attackTargets: number[] = [];
+    const damageEstimates = new Map<number, DamageEstimate>();
     const context = canvas.getContext("2d");
     const endTurn = createEndTurnButton(document, () => {
       commandSequence++;
       sendEndTurnCommand(client, commandID(match.jugador, commandSequence), commandSequence);
     });
+    const attackButton = document.createElement("button");
+    attackButton.textContent = "Atacar";
+    attackButton.disabled = true;
+    attackButton.addEventListener("click", () => {
+      const state = store.getSnapshot().state;
+      if (!state || selectedUnit === null || state.jugadorActivo !== match.jugador) return;
+      attackMode = !attackMode;
+      attackButton.textContent = attackMode ? "Cancelar ataque" : "Atacar";
+      reachable = [];
+      attackTargets = [];
+      damageEstimates.clear();
+      hoverHint.textContent = attackMode ? "Consultando objetivos atacables…" : "";
+      draw(state);
+      if (attackMode) {
+        const queryID = `q-${++querySequence}`;
+        combatQueries.set(queryID, { kind: "targets", unitID: selectedUnit });
+        requestAttackTargets(client, queryID, selectedUnit);
+      }
+    });
     endTurn.disabled = true;
-    controls.append(endTurn);
+    controls.append(attackButton, endTurn);
 
     const draw = (state: GameState | null): void => {
       if (!context || !state?.mapa || !state.mapa.length) return;
@@ -112,6 +148,13 @@ function mount(root: HTMLElement): void {
       const layout = centeredLayout(width, map.length, canvas.width, canvas.height, 112, 56);
       drawGrid(context, map, canvas.width, canvas.height, 112, 56);
       drawReachableCells(context, reachable, layout);
+      if (attackMode) {
+        const positions = attackTargets.flatMap((id) => {
+          const unit = state.unidades?.[String(id)];
+          return unit ? [unit.posicion] : [];
+        });
+        drawAttackTargets(context, positions, layout);
+      }
       drawEntities(context, state.unidades, state.edificios, layout);
       const selected = Object.values(state.unidades ?? {}).find((unit) => unit.id === selectedUnit);
       if (selected) drawSelectedCell(context, selected.posicion, layout);
@@ -122,6 +165,8 @@ function mount(root: HTMLElement): void {
       const hasMap = (state?.mapa?.length ?? 0) > 0;
       board.classList.toggle("hidden", !hasMap);
       endTurn.disabled = !ready || state?.jugadorActivo !== match.jugador;
+      const selectedForAttack = selectedUnit === null ? undefined : state?.unidades?.[String(selectedUnit)];
+      attackButton.disabled = !ready || state?.jugadorActivo !== match.jugador || !selectedForAttack || selectedForAttack.accionesRestantes <= 0;
       if (!state) {
         status.textContent = "Conectando con el servidor…";
       } else if (!ready) {
@@ -138,11 +183,40 @@ function mount(root: HTMLElement): void {
       try {
         const message = parseProtocolMessage(typeof data === "string" ? JSON.parse(data) : data) as ServerMessage;
         store.apply(message);
+        if (message.tipo === "eventos") {
+          const damageEvents = message.cuerpo.eventos.filter((event) => event.evento === "DAÑO");
+          const deaths = message.cuerpo.eventos.filter((event) => event.evento === "UNIDAD_MUERTA");
+          if (damageEvents.length) {
+            const applied = damageEvents.map((event) => event.daño ?? 0).join(" y ");
+            status.textContent = deaths.length ? `Ataque aplicado: daño ${applied}. Unidad derrotada.` : `Ataque aplicado: daño ${applied}.`;
+            hoverHint.textContent = status.textContent;
+          }
+        }
         if (message.tipo === "respuesta_consulta" && message.cuerpo.idConsulta === pendingQuery) {
           reachable = reachablePositions(message.cuerpo);
           draw(store.getSnapshot().state);
         }
+        if (message.tipo === "respuesta_consulta") {
+          const pending = combatQueries.get(message.cuerpo.idConsulta);
+          if (pending) {
+            combatQueries.delete(message.cuerpo.idConsulta);
+            if (pending.kind === "targets") {
+              attackTargets = targetIDs(message.cuerpo);
+              for (const targetID of attackTargets) {
+                const queryID = `q-${++querySequence}`;
+                combatQueries.set(queryID, { kind: "estimate", targetID });
+                requestDamageEstimate(client, queryID, pending.unitID, targetID);
+              }
+              hoverHint.textContent = attackTargets.length ? "Enemigos en rojo: apunta para ver el daño estimado y pulsa para atacar." : "No hay enemigos en alcance.";
+            } else {
+              const estimate = parseDamageEstimate(message.cuerpo);
+              if (estimate) damageEstimates.set(pending.targetID, estimate);
+            }
+            draw(store.getSnapshot().state);
+          }
+        }
         if (message.tipo === "error_comando") status.textContent = message.cuerpo.motivo;
+        if (message.tipo === "error_consulta") status.textContent = message.cuerpo.motivo;
       } catch {
         status.textContent = "El servidor envió un mensaje no válido.";
       }
@@ -185,6 +259,12 @@ function mount(root: HTMLElement): void {
       const unit = unitID === null ? undefined : state.unidades?.[String(unitID)];
       if (unit && unit.dueno === match.jugador) {
         selectedUnit = unit.id;
+        attackButton.disabled = (state.jugadores?.length ?? 0) < 2 || state.jugadorActivo !== match.jugador || unit.accionesRestantes <= 0;
+        attackMode = false;
+        attackButton.textContent = "Atacar";
+        attackTargets = [];
+        damageEstimates.clear();
+        hoverHint.textContent = "";
         reachable = [];
         pendingQuery = `q-${++querySequence}`;
         requestReach(client, pendingQuery, unit.id);
@@ -192,6 +272,19 @@ function mount(root: HTMLElement): void {
         draw(state);
         return;
       }
+      if (attackMode && selectedUnit !== null && unitID !== null && attackTargets.includes(unitID)) {
+        commandSequence++;
+        sendAttackCommand(client, commandID(match.jugador, commandSequence), commandSequence, selectedUnit, unitID);
+        attackMode = false;
+        attackButton.textContent = "Atacar";
+        attackTargets = [];
+        reachable = [];
+        hoverHint.textContent = "Ataque enviado; esperando confirmación del servidor…";
+        status.textContent = "Ataque enviado; esperando confirmación del servidor…";
+        draw(state);
+        return;
+      }
+      if (attackMode) return;
       if (selectedUnit !== null && reachable.some((position) => position.x === cell.x && position.y === cell.y)) {
         commandSequence++;
         sendMoveCommand(client, commandID(match.jugador, commandSequence), commandSequence, selectedUnit, cell);
@@ -199,6 +292,28 @@ function mount(root: HTMLElement): void {
         status.textContent = "Movimiento enviado; esperando confirmación del servidor…";
         draw(state);
       }
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      const state = store.getSnapshot().state;
+      if (!attackMode || !state?.mapa || !context) return;
+      const rect = canvas.getBoundingClientRect();
+      const point = pointerToCanvasPoint(event.clientX, event.clientY, rect, canvas.width, canvas.height);
+      const map = state.mapa;
+      const width = Math.max(0, ...map.map((row) => row.length));
+      const layout = centeredLayout(width, map.length, canvas.width, canvas.height, 112, 56);
+      const cell = pickCell(point, map, layout);
+      const targetID = unitAt(cell, map);
+      const estimate = targetID === null || !attackTargets.includes(targetID) ? undefined : damageEstimates.get(targetID);
+      const label = estimate
+        ? `Daño estimado: ${estimate.minimum}–${estimate.maximum}`
+        : targetID !== null && attackTargets.includes(targetID) ? "Calculando daño estimado…" : "";
+      hoverHint.textContent = label;
+      canvas.title = label;
+    });
+    canvas.addEventListener("pointerleave", () => {
+      hoverHint.textContent = attackMode ? "Enemigos en rojo: apunta para ver el daño estimado y pulsa para atacar." : "";
+      canvas.title = "";
     });
   }
 }

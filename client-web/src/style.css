@@ -20,5 +20,6 @@ button:disabled { opacity: .6; cursor: wait; }
 .status { min-height: 1.5em; color: #f1d88f; }
 .board { overflow: hidden; border: 1px solid #667652; border-radius: 12px; background: #17241b; box-shadow: 0 20px 70px #0007; }
 .game-board { display: block; width: 100%; height: auto; min-height: 360px; cursor: crosshair; }
+.attack-hint { min-height: 1.4em; margin: 0; padding: 8px 14px; color: #ffb1a9; background: #101914; }
 .hidden { display: none; }
 @media (max-width: 600px) { #app { width: calc(100% - 20px); padding-top: 20px; } .game-board { min-height: 280px; } }

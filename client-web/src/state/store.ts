@@ -69,11 +69,42 @@ export class GameStore {
     let nextUnits = nextState.unidades;
 
     for (const event of events) {
-      if (event.evento === "UNIDAD_MOVIDA" && event.idUnidad !== undefined && nextUnits) {
+      if (event.evento === "UNIDAD_MOVIDA" && event.idUnidad !== undefined && event.destino && nextUnits) {
         const key = String(event.idUnidad);
         const unit = nextUnits[key];
         if (unit) {
           nextUnits = { ...nextUnits, [key]: { ...unit, posicion: event.destino } };
+        }
+      }
+      if (event.evento === "DAÑO" && event.idObjetivo !== undefined && event.daño !== undefined && nextUnits) {
+        const key = String(event.idObjetivo);
+        const unit = nextUnits[key];
+        if (unit) nextUnits = { ...nextUnits, [key]: { ...unit, vida: Math.max(0, unit.vida - event.daño) } };
+        if (event.accionConsumida && event.idAtacante !== undefined) {
+          const attackerKey = String(event.idAtacante);
+          const attacker = nextUnits[attackerKey];
+          if (attacker && attacker.accionesRestantes > 0) {
+            nextUnits = { ...nextUnits, [attackerKey]: { ...attacker, accionesRestantes: attacker.accionesRestantes - 1 } };
+          }
+        }
+      }
+      if (event.evento === "UNIDAD_MUERTA" && nextUnits) {
+        const deadID = event.idUnidad;
+        if (deadID !== undefined) {
+          const deadKey = String(deadID);
+          const dead = nextUnits[deadKey];
+          if (dead) {
+            nextUnits = { ...nextUnits };
+            delete nextUnits[deadKey];
+            nextState = {
+              ...nextState,
+              mapa: nextState.mapa?.map((row) => row.map((tile) =>
+                tile.ocupante?.tipo === "unidad" && tile.ocupante.id === deadID
+                  ? { ...tile, ocupante: undefined }
+                  : tile,
+              )),
+            };
+          }
         }
       }
       if (event.evento === "CAMBIO_TURNO" && event.jugadorActivo !== undefined) {

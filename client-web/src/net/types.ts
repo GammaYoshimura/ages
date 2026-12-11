@@ -16,6 +16,7 @@ export interface CommandRequest {
   seq: number;
   comando: string;
   idUnidad?: number;
+  idObjetivo?: number;
   destino?: Position;
 }
 
@@ -96,10 +97,14 @@ export interface Player {
 export interface GameEvent {
   evento: string;
   idUnidad?: number;
+  idAtacante?: number;
+  idObjetivo?: number;
+  daño?: number;
+  accionConsumida?: boolean;
   jugadorActivo?: number;
   ganador?: number;
-  origen: Position;
-  destino: Position;
+  origen?: Position;
+  destino?: Position;
   camino?: Position[];
 }
 

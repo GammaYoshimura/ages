@@ -61,7 +61,7 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 		}
 		attackerID, targetID := *command.UnitID, *command.TargetID
 		emitted := []events.Event{{
-			Type: events.Damage, AttackerID: &attackerID, TargetID: &targetID, AppliedDamage: &damage,
+			Type: events.Damage, AttackerID: &attackerID, TargetID: &targetID, AppliedDamage: &damage, ActionConsumed: true,
 		}}
 		if _, targetStillAlive := result.Units[targetID]; !targetStillAlive {
 			emitted = append(emitted, events.Event{Type: events.UnitDied, UnitID: targetID})

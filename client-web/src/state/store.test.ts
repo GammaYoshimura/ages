@@ -75,4 +75,33 @@ describe("almacén de estado de vista", () => {
     store.apply({ v: 0, tipo: "estado_completo", cuerpo: { partidaId: "p", seqEstado: 8, estado: replacement } });
     expect(store.getSnapshot()).toEqual({ state: replacement, sequence: 8 });
   });
+
+  it("aplica daño y elimina una unidad derrotada y libera su casilla", () => {
+    const state: GameState = {
+      ...initialState,
+      mapa: [[
+        { terreno: { tipo: "t", costeMovimiento: 1, transitable: true, bonusDefensa: 0 }, ocupante: { tipo: "unidad", id: 8 } },
+      ]],
+      unidades: {
+        ...initialState.unidades,
+        "8": { ...initialState.unidades!["7"], id: 8, tipo: "rival", dueno: 2, posicion: { x: 0, y: 0 }, vida: 3 },
+      },
+    };
+    const store = new GameStore();
+    store.apply({ v: 0, tipo: "estado_completo", cuerpo: { partidaId: "p", seqEstado: 1, estado: state } });
+    store.apply({
+      v: 0,
+      tipo: "eventos",
+      cuerpo: {
+        seqEstado: 2,
+        eventos: [
+          { evento: "DAÑO", idAtacante: 7, idObjetivo: 8, daño: 3, accionConsumida: true },
+          { evento: "UNIDAD_MUERTA", idUnidad: 8 },
+        ],
+      },
+    });
+    expect(store.getSnapshot().state?.unidades?.["8"]).toBeUndefined();
+    expect(store.getSnapshot().state?.unidades?.["7"].accionesRestantes).toBe(0);
+    expect(store.getSnapshot().state?.mapa?.[0][0].ocupante).toBeUndefined();
+  });
 });
