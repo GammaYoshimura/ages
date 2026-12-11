@@ -7,6 +7,7 @@ import (
 	"edades/core/data"
 	"edades/core/events"
 	"edades/core/model"
+	"edades/core/rng"
 )
 
 type Command struct {
@@ -18,6 +19,7 @@ type Command struct {
 	Sequence         uint64                     `json:"seq"`
 	NowMS            *int64                     `json:"-"`
 	CalculatedDamage *int                       `json:"-"`
+	CombatRNGState   *rng.State                 `json:"-"`
 	AttackRange      data.AttackRangeDefinition `json:"-"`
 	CounterPolicy    CounterPolicy              `json:"-"`
 	FlankPolicy      FlankPolicy                `json:"-"`
@@ -53,6 +55,9 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 		result, damage, err := ApplyAttack(state, command, damage, command.AttackRange)
 		if err != nil {
 			return result, nil, err
+		}
+		if command.CombatRNGState != nil {
+			result.RNGState = *command.CombatRNGState
 		}
 		attackerID, targetID := *command.UnitID, *command.TargetID
 		emitted := []events.Event{{

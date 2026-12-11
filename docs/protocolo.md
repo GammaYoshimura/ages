@@ -30,6 +30,12 @@ El jugador se obtiene de la sesión. El servidor fija `idJugador` y la marca tem
 { "v": 0, "tipo": "comando", "cuerpo": { "idComando": "c-0001", "seq": 1, "comando": "MOVER", "idUnidad": 7, "destino": { "x": 4, "y": 3 } } }
 ```
 
+Para atacar, el cliente identifica a la unidad propia y al objetivo. El servidor calcula el daño y avanza el RNG; cualquier valor de daño incluido por el cliente se ignora.
+
+```json
+{ "v": 0, "tipo": "comando", "cuerpo": { "idComando": "c-0002", "seq": 2, "comando": "ATACAR", "idUnidad": 7, "idObjetivo": 8 } }
+```
+
 ### `consulta`
 
 Las consultas no cambian el estado y tienen un límite de frecuencia propio.
@@ -82,6 +88,12 @@ El cliente comunica la última secuencia de estado que aplicó. Si no coincide c
 
 ```json
 { "v": 0, "tipo": "eventos", "cuerpo": { "seqEstado": 41, "eventos": [ { "evento": "UNIDAD_MOVIDA", "idUnidad": 7, "origen": { "x": 3, "y": 3 }, "destino": { "x": 4, "y": 3 }, "camino": [ { "x": 3, "y": 3 }, { "x": 4, "y": 3 } ] } ] } }
+```
+
+Un ataque emite `DAÑO` con el daño realmente aplicado. Si el objetivo queda derrotado, después se emite `UNIDAD_MUERTA`.
+
+```json
+{ "v": 0, "tipo": "eventos", "cuerpo": { "seqEstado": 42, "eventos": [ { "evento": "DAÑO", "idAtacante": 7, "idObjetivo": 8, "daño": 5 } ] } }
 ```
 
 ### `error_comando`

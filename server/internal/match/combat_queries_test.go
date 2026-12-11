@@ -101,6 +101,84 @@ func TestConsultasDeCombateContraServidor(t *testing.T) {
 	}
 }
 
+func TestProtocoloAtacar(t *testing.T) {
+	state := model.NewState(23, model.Config{MovementDirections: model.FourMovementDirections})
+	state.ActivePlayer = 1
+	state.Players = []model.Player{{ID: 1}, {ID: 2}}
+	state.Map = [][]model.Tile{{
+		{Terrain: model.Terrain{Type: "terreno-ficticio", MovementCost: 1, Passable: true}},
+		{Terrain: model.Terrain{Type: "terreno-ficticio", MovementCost: 1, Passable: true}},
+	}}
+	if err := model.AddUnit(&state, model.Unit{ID: 1, Type: "unidad-ficticia-a", Owner: 1, Position: model.Pos{}, Health: 10, ActionsLeft: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.AddUnit(&state, model.Unit{ID: 2, Type: "unidad-ficticia-b", Owner: 2, Position: model.Pos{X: 1}, Health: 8, ActionsLeft: 1}); err != nil {
+		t.Fatal(err)
+	}
+	room, err := match.NewRoom(state, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loop, err := match.NewCommandLoop(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer loop.Close()
+	registry := match.NewRegistry()
+	combat := fixtureCombatQueryData()
+	if err := match.RegisterCoreCommandsWithCombat(registry, combat); err != nil {
+		t.Fatal(err)
+	}
+	handler, err := match.CommandWebSocketHandler(room, loop, 1, registry, match.ConnectionLimits{MaxMessageBytes: 1024, MaxMessagesPerSecond: 5, MaxQueriesPerSecond: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	connection, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = connection.CloseNow() }()
+
+	before := room.Game().Snapshot()
+	command := `{"v":0,"tipo":"comando","cuerpo":{"idComando":"c-attack","seq":1,"comando":"ATACAR","idUnidad":1,"idObjetivo":2,"daño":9999}}`
+	if err := connection.Write(ctx, websocket.MessageText, []byte(command)); err != nil {
+		t.Fatal(err)
+	}
+	_, payload, err := connection.Read(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	envelope, err := match.DecodeEnvelope(payload)
+	if err != nil || envelope.Type != "eventos" {
+		t.Fatalf("respuesta de ataque = %+v, error %v, payload %s", envelope, err, payload)
+	}
+	var batch struct {
+		Events []struct {
+			Type       string `json:"evento"`
+			Applied    *int   `json:"daño"`
+			AttackerID *int   `json:"idAtacante"`
+			TargetID   *int   `json:"idObjetivo"`
+		} `json:"eventos"`
+	}
+	if err := json.Unmarshal(envelope.Body, &batch); err != nil {
+		t.Fatal(err)
+	}
+	if len(batch.Events) != 1 || batch.Events[0].Type != "DAÑO" || batch.Events[0].Applied == nil || *batch.Events[0].Applied < 5 || *batch.Events[0].Applied > 6 {
+		t.Fatalf("evento de ataque = %+v (el daño del cliente debe ignorarse)", batch.Events)
+	}
+	if batch.Events[0].AttackerID == nil || *batch.Events[0].AttackerID != 1 || batch.Events[0].TargetID == nil || *batch.Events[0].TargetID != 2 {
+		t.Fatalf("identificadores del evento = %+v", batch.Events[0])
+	}
+	after := room.Game().Snapshot()
+	if after.Units[2].Health != 8-*batch.Events[0].Applied || after.Units[1].ActionsLeft != 0 || after.RNGState == before.RNGState {
+		t.Fatalf("estado tras ataque = objetivo vida %d, acciones %d, RNG %d", after.Units[2].Health, after.Units[1].ActionsLeft, after.RNGState)
+	}
+}
+
 func fixtureCombatQueryData() *match.CombatQueryData {
 	factorMinimum, factorMaximum := 0.9, 1.1
 	rangeMinimum, rangeMaximum := 1, 2

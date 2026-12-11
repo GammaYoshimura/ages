@@ -14,6 +14,7 @@ type CommandMessage struct {
 	Sequence    uint64        `json:"seq"`
 	Command     string        `json:"comando"`
 	UnitID      *model.UnitID `json:"idUnidad,omitempty"`
+	TargetID    *model.UnitID `json:"idObjetivo,omitempty"`
 	Destination *model.Pos    `json:"destino,omitempty"`
 }
 
@@ -22,6 +23,7 @@ func (message CommandMessage) RuleCommand(player model.PlayerID, nowMS *int64) r
 		Type:        message.Command,
 		PlayerID:    player,
 		UnitID:      message.UnitID,
+		TargetID:    message.TargetID,
 		Destination: message.Destination,
 		Sequence:    message.Sequence,
 		NowMS:       nowMS,

@@ -47,11 +47,12 @@ func NewManager() (*Manager, error) {
 		return nil, err
 	}
 	registry := match.NewRegistry()
-	if err := match.RegisterCoreCommands(registry); err != nil {
+	combat := demoCombatQueryData()
+	if err := match.RegisterCoreCommandsWithCombat(registry, combat); err != nil {
 		loop.Close()
 		return nil, err
 	}
-	if err := match.RegisterCoreQueriesWithCombat(registry, demoCombatQueryData()); err != nil {
+	if err := match.RegisterCoreQueriesWithCombat(registry, combat); err != nil {
 		loop.Close()
 		return nil, err
 	}
