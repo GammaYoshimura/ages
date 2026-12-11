@@ -172,4 +172,10 @@
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+- M4.01–M4.14 completados en orden; `scripts/ci.sh` quedó en verde tras cada micromilestone.
+- M4.13 comprueba el comando `ATACAR` por WebSocket: el servidor calcula el daño, consume el RNG y la acción, ignora el daño aportado por el cliente y emite `DAÑO`/`UNIDAD_MUERTA`.
+- M4.14 conecta las consultas y el comando desde el cliente web. El cliente resalta objetivos, muestra la estimación al pasar el cursor y comunica el daño aplicado cuando recibe el evento. El propietario confirma que la selección del objetivo funciona; la animación visual del golpe queda pendiente.
+- Los datos de combate del prototipo y sus fixtures son sintéticos. No se han añadido valores originales a `/data`.
+- Siguen pendientes P-01, P-03, P-04 y P-09: catálogo de unidades/terrenos, factor aleatorio, métrica y alcance, contraataque, flanqueo y tabla de ventajas. Se mantienen vacíos o `null` en `/data` conforme a [pendientes-del-original.md](../pendientes-del-original.md).
+- Contraataque y flanqueo tienen ganchos desactivados hasta disponer de las reglas originales; no se ha supuesto su comportamiento.
+- La interfaz muestra el resultado del combate como texto; la animación y los efectos visuales del golpe quedan para un hito de presentación.
