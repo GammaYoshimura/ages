@@ -25,7 +25,7 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ### M23.02 — Validación de contenido de mapas
 - Descripción: Validar dimensiones, referencias, posiciones y metadatos del formato de M23.01 desde el validador de datos.
-- Archivos/módulos: tools/validador-datos, core/data, data/schemas.
+- Archivos/módulos: tools/validador-datos, core/data/maps.go, data/schemas/mapa.schema.json.
 - Dependencias: M23.01.
 - Criterios de aceptación:
   - los errores indican el archivo y la posición afectada

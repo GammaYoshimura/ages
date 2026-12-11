@@ -39,12 +39,17 @@ func run(args []string, output, warnings io.Writer) int {
 		_, _ = fmt.Fprintln(warnings, err)
 		return 1
 	}
+	mapCount, err := data.ValidateMaps(os.DirFS(*directory), definitions)
+	if err != nil {
+		_, _ = fmt.Fprintln(warnings, err)
+		return 1
+	}
 	for _, path := range definitions.Pending {
 		if _, err := fmt.Fprintf(warnings, "Dato pendiente en %s\n", path); err != nil {
 			return 1
 		}
 	}
-	if _, err := fmt.Fprintf(output, "%d catálogos validados, %d avisos.\n", len(definitions.Complete), len(definitions.Pending)); err != nil {
+	if _, err := fmt.Fprintf(output, "%d catálogos validados, %d mapas validados, %d avisos.\n", len(definitions.Complete), mapCount, len(definitions.Pending)); err != nil {
 		return 1
 	}
 	return 0

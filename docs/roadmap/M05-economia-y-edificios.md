@@ -30,7 +30,7 @@
 ### M5.03 — Comando RECOLECTAR
 - Descripción: Unidad adyacente al recurso recoge y consume la acción
 - Archivos/módulos: core/rules/recolectar.go
-- Dependencias: M5.02
+- Dependencias: M5.02, M23.08
 - Criterios de aceptación:
   - la unidad recibe el recurso y baja la cantidad de la casilla
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
