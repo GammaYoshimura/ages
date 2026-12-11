@@ -1,7 +1,7 @@
 {
   "completo": true,
   "unidades": [
-    { "id": "unidad-ficticia-a", "vida": 12, "puntosMovimiento": 4, "accionesPorTurno": 1 },
-    { "id": "unidad-ficticia-b", "vida": 8, "puntosMovimiento": 3, "accionesPorTurno": 2 }
+    { "id": "unidad-ficticia-a", "vida": 12, "dañoBase": 4, "puntosMovimiento": 4, "accionesPorTurno": 1 },
+    { "id": "unidad-ficticia-b", "vida": 8, "dañoBase": 3, "puntosMovimiento": 3, "accionesPorTurno": 2 }
   ]
 }

@@ -129,10 +129,11 @@
 
 ### M4.12 — Protocolo: consultas de combate
 - Descripción: Registrar `objetivos_unidad` y `estimar_daño` en el servidor
-- Archivos/módulos: server/internal/match/queries.go, docs/protocolo.md
+- Archivos/módulos: server/internal/match/queries.go, server/internal/lobby/manager.go, server/internal/match/combat_queries_test.go, docs/protocolo.md
 - Dependencias: M4.11
 - Criterios de aceptación:
-  - los ejemplos del protocolo pasan contra el servidor
+  - ambas consultas WebSocket devuelven sus campos e `idConsulta` contra el servidor
+  - los datos de demostración están marcados como sintéticos; `/data` mantiene los valores originales pendientes
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestProtocoloObjetivos
 - Esfuerzo: M

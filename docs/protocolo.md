@@ -104,6 +104,8 @@ El cliente comunica la última secuencia de estado que aplicó. Si no coincide c
 { "v": 0, "tipo": "respuesta_consulta", "cuerpo": { "idConsulta": "q-3", "dañoMinimo": 0, "dañoMaximo": 0 } }
 ```
 
+`objetivos_unidad` devuelve IDs de unidades enemigas vivas al alcance, ordenados por ID. `estimar_daño` requiere una unidad propia y un objetivo enemigo al alcance; calcula usando los catálogos del servidor sin consumir RNG. Sus valores son pendientes en `/data`, y los ejemplos no representan valores originales.
+
 ```json
 { "v": 0, "tipo": "respuesta_consulta", "cuerpo": { "idConsulta": "q-4", "valido": false, "motivo": "casilla no disponible" } }
 ```

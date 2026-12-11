@@ -18,6 +18,7 @@ type ResourceType struct {
 type UnitType struct {
 	ID              string `json:"id"`
 	Health          *int   `json:"vida"`
+	BaseDamage      *int   `json:"dañoBase"`
 	MovementPerTurn *int   `json:"puntosMovimiento"`
 	ActionsPerTurn  *int   `json:"accionesPorTurno"`
 }

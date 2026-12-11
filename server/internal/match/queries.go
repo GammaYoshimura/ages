@@ -6,14 +6,17 @@ import (
 	"fmt"
 	"sort"
 
+	"edades/core/data"
 	"edades/core/model"
+	"edades/core/rules"
 	"edades/core/world"
 )
 
 type QueryMessage struct {
-	QueryID string        `json:"idConsulta"`
-	Query   string        `json:"consulta"`
-	UnitID  *model.UnitID `json:"idUnidad,omitempty"`
+	QueryID  string        `json:"idConsulta"`
+	Query    string        `json:"consulta"`
+	UnitID   *model.UnitID `json:"idUnidad,omitempty"`
+	TargetID *model.UnitID `json:"idObjetivo,omitempty"`
 }
 
 type ReachableTile struct {
@@ -25,6 +28,23 @@ type ReachableTile struct {
 type QueryResponse struct {
 	QueryID string          `json:"idConsulta"`
 	Tiles   []ReachableTile `json:"casillas"`
+}
+
+type TargetsQueryResponse struct {
+	QueryID string         `json:"idConsulta"`
+	Targets []model.UnitID `json:"objetivos"`
+}
+
+type DamageEstimateQueryResponse struct {
+	QueryID       string `json:"idConsulta"`
+	DamageMinimum int    `json:"dañoMinimo"`
+	DamageMaximum int    `json:"dañoMaximo"`
+}
+
+type CombatQueryData struct {
+	Definition data.CombatDefinition
+	Advantages data.AdvantageTable
+	Units      map[string]data.UnitType
 }
 
 type QueryErrorMessage struct {
@@ -44,6 +64,10 @@ func QueryErrorEnvelope(queryID, code, reason string) ([]byte, error) {
 }
 
 func RegisterCoreQueries(registry *Registry) error {
+	return RegisterCoreQueriesWithCombat(registry, nil)
+}
+
+func RegisterCoreQueriesWithCombat(registry *Registry, combat *CombatQueryData) error {
 	return registry.Register("consulta", func(ctx context.Context, room *Room, body json.RawMessage) (json.RawMessage, error) {
 		playerID, ok := playerIDFromContext(ctx)
 		if !ok {
@@ -56,30 +80,95 @@ func RegisterCoreQueries(registry *Registry) error {
 		if message.QueryID == "" {
 			return nil, fmt.Errorf("falta idConsulta")
 		}
-		if message.Query != "alcance_unidad" || message.UnitID == nil {
-			return nil, fmt.Errorf("consulta no admitida o sin idUnidad")
-		}
 		state := room.Game().Snapshot()
-		unit, exists := state.Units[*message.UnitID]
-		if !exists || unit.Owner != playerID {
-			return nil, fmt.Errorf("la unidad no pertenece al jugador")
-		}
-		reachable, err := room.cachedReachable(*message.UnitID)
-		if err != nil {
-			return nil, err
-		}
-		tiles := make([]ReachableTile, 0, len(reachable))
-		for position, cost := range reachable {
-			tiles = append(tiles, ReachableTile{X: position.X, Y: position.Y, Cost: cost})
-		}
-		sort.Slice(tiles, func(left, right int) bool {
-			if tiles[left].Y == tiles[right].Y {
-				return tiles[left].X < tiles[right].X
+		switch message.Query {
+		case "alcance_unidad":
+			unit, err := queryUnit(&state, playerID, message.UnitID)
+			if err != nil {
+				return nil, err
 			}
-			return tiles[left].Y < tiles[right].Y
-		})
-		return json.Marshal(QueryResponse{QueryID: message.QueryID, Tiles: tiles})
+			reachable, err := room.cachedReachable(unit.ID)
+			if err != nil {
+				return nil, err
+			}
+			tiles := make([]ReachableTile, 0, len(reachable))
+			for position, cost := range reachable {
+				tiles = append(tiles, ReachableTile{X: position.X, Y: position.Y, Cost: cost})
+			}
+			sort.Slice(tiles, func(left, right int) bool {
+				if tiles[left].Y == tiles[right].Y {
+					return tiles[left].X < tiles[right].X
+				}
+				return tiles[left].Y < tiles[right].Y
+			})
+			return json.Marshal(QueryResponse{QueryID: message.QueryID, Tiles: tiles})
+		case "objetivos_unidad":
+			attacker, err := queryUnit(&state, playerID, message.UnitID)
+			if err != nil {
+				return nil, err
+			}
+			if combat == nil {
+				return nil, fmt.Errorf("faltan los datos de combate de la partida")
+			}
+			targets, err := rules.Targets(&state, attacker.ID, combat.Definition.AttackRange)
+			if err != nil {
+				return nil, err
+			}
+			return json.Marshal(TargetsQueryResponse{QueryID: message.QueryID, Targets: targets})
+		case "estimar_daño":
+			attacker, err := queryUnit(&state, playerID, message.UnitID)
+			if err != nil {
+				return nil, err
+			}
+			if message.TargetID == nil {
+				return nil, fmt.Errorf("falta idObjetivo")
+			}
+			target, exists := state.Units[*message.TargetID]
+			if !exists || target.Owner == attacker.Owner || target.Health <= 0 {
+				return nil, fmt.Errorf("el objetivo no es una unidad enemiga viva")
+			}
+			if combat == nil {
+				return nil, fmt.Errorf("faltan los datos de combate de la partida")
+			}
+			withinRange, err := rules.InAttackRange(attacker.Position, target.Position, combat.Definition.AttackRange)
+			if err != nil {
+				return nil, err
+			}
+			if !withinRange {
+				return nil, fmt.Errorf("el objetivo está fuera del rango de ataque")
+			}
+			attackerType, exists := combat.Units[attacker.Type]
+			if !exists || attackerType.BaseDamage == nil {
+				return nil, fmt.Errorf("daño base pendiente para la unidad atacante %q", attacker.Type)
+			}
+			advantage, err := combat.Advantages.Multiplier(attacker.Type, target.Type)
+			if err != nil {
+				return nil, err
+			}
+			if target.Position.Y < 0 || target.Position.Y >= len(state.Map) || target.Position.X < 0 || target.Position.X >= len(state.Map[target.Position.Y]) {
+				return nil, fmt.Errorf("posición del objetivo fuera del mapa")
+			}
+			baseDamage := rules.CalculateBaseDamage(float64(*attackerType.BaseDamage), advantage, state.Map[target.Position.Y][target.Position.X].Terrain.DefenseBonus)
+			bounds, err := rules.EstimateDamage(baseDamage, combat.Definition.RandomFactor)
+			if err != nil {
+				return nil, err
+			}
+			return json.Marshal(DamageEstimateQueryResponse{QueryID: message.QueryID, DamageMinimum: bounds.Minimum, DamageMaximum: bounds.Maximum})
+		default:
+			return nil, fmt.Errorf("consulta no admitida: %q", message.Query)
+		}
 	})
+}
+
+func queryUnit(state *model.GameState, playerID model.PlayerID, unitID *model.UnitID) (model.Unit, error) {
+	if unitID == nil {
+		return model.Unit{}, fmt.Errorf("falta idUnidad")
+	}
+	unit, exists := state.Units[*unitID]
+	if !exists || unit.Owner != playerID {
+		return model.Unit{}, fmt.Errorf("la unidad no pertenece al jugador")
+	}
+	return unit, nil
 }
 
 func (room *Room) cachedReachable(unitID model.UnitID) (map[model.Pos]int, error) {

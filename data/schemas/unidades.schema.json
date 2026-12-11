@@ -9,11 +9,12 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "vida", "puntosMovimiento", "accionesPorTurno"],
+        "required": ["id", "vida", "dañoBase", "puntosMovimiento", "accionesPorTurno"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "minLength": 1 },
           "vida": { "type": ["integer", "null"], "minimum": 0 },
+          "dañoBase": { "type": ["integer", "null"], "minimum": 0 },
           "puntosMovimiento": { "type": ["integer", "null"], "minimum": 0 },
           "accionesPorTurno": { "type": ["integer", "null"], "minimum": 0 }
         }

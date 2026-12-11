@@ -21,6 +21,9 @@ func TestLoadFixtures(t *testing.T) {
 		len(definitions.Buildings) != 1 || len(definitions.Ages) != 1 || len(definitions.Technologies) != 1 {
 		t.Fatalf("catálogos de prueba inesperados: %+v", definitions)
 	}
+	if definitions.Units[0].BaseDamage == nil || *definitions.Units[0].BaseDamage != 4 {
+		t.Fatalf("daño base sintético no cargado: %+v", definitions.Units[0])
+	}
 	blocked := definitions.Terrains[2]
 	if blocked.Passable == nil || *blocked.Passable {
 		t.Fatalf("terreno ficticio bloqueado inesperado: %+v", blocked)

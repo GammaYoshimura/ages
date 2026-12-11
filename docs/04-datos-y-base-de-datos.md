@@ -29,7 +29,7 @@ Las instantáneas usan JSON determinista con un sobre que contiene `version` (in
 Terreno (tipo, coste de movimiento, transitable, bonus de defensa), recurso opcional (tipo, cantidad), ocupante (unidad, edificio o ninguno).
 
 ### 4.3 Unit
-Id, tipo, dueño, posición, vida actual y máxima, puntos de movimiento por turno y restantes, acciones por turno y restantes, orden persistente opcional, inventario si aplica.
+Id, tipo, dueño, posición, vida actual y máxima, daño base, puntos de movimiento por turno y restantes, acciones por turno y restantes, orden persistente opcional, inventario si aplica. Los valores se cargan de `/data/unidades.json` y siguen pendientes cuando el original no los proporciona.
 
 ### 4.4 Building
 Id, tipo, dueño, posición y huella, vida, estado (en construcción o completo), cola de producción.

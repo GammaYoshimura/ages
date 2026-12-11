@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"edades/core/data"
 	"edades/core/model"
 	"edades/server/internal/match"
 )
@@ -50,7 +51,7 @@ func NewManager() (*Manager, error) {
 		loop.Close()
 		return nil, err
 	}
-	if err := match.RegisterCoreQueries(registry); err != nil {
+	if err := match.RegisterCoreQueriesWithCombat(registry, demoCombatQueryData()); err != nil {
 		loop.Close()
 		return nil, err
 	}
@@ -64,6 +65,28 @@ func NewManager() (*Manager, error) {
 		return nil, err
 	}
 	return manager, nil
+}
+
+func demoCombatQueryData() *match.CombatQueryData {
+	factorMinimum, factorMaximum := 0.9, 1.1
+	rangeMinimum, rangeMaximum := 1, 2
+	distanceMetric := data.DistanceManhattan
+	attackerDamage, defenderDamage := 4, 3
+	advantage, reverseAdvantage := 1.5, 1.0
+	return &match.CombatQueryData{
+		Definition: data.CombatDefinition{
+			RandomFactor: data.FloatRange{Minimum: &factorMinimum, Maximum: &factorMaximum},
+			AttackRange:  data.AttackRangeDefinition{Metric: &distanceMetric, Minimum: &rangeMinimum, Maximum: &rangeMaximum},
+		},
+		Advantages: data.NewAdvantageTable(map[string]map[string]*float64{
+			"unidad-ficticia-a": {"unidad-ficticia-b": &advantage},
+			"unidad-ficticia-b": {"unidad-ficticia-a": &reverseAdvantage},
+		}),
+		Units: map[string]data.UnitType{
+			"unidad-ficticia-a": {ID: "unidad-ficticia-a", BaseDamage: &attackerDamage},
+			"unidad-ficticia-b": {ID: "unidad-ficticia-b", BaseDamage: &defenderDamage},
+		},
+	}
 }
 
 func (manager *Manager) Close() {
