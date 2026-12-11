@@ -4,6 +4,11 @@
     "factorAleatorio": {
       "minimo": null,
       "maximo": null
+    },
+    "rangoAtaque": {
+      "metrica": null,
+      "minimo": null,
+      "maximo": null
     }
   }
 }

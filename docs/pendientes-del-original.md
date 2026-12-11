@@ -9,7 +9,7 @@ Todo lo que el documento original marca **[COMPLETAR]** y lo que se deriva neces
 | P-01 | Valores de cada tipo: terrenos, unidades, edificios, edades, tecnologías | [04 §4.4](04-datos-y-base-de-datos.md#44-building) y 7.x | `/data/*.json` | Pendiente |
 | P-02 | Reglas sobre unidades en movimiento: atravesar aliados, zonas de control, casillas compartidas | [03 §7.1](03-reglas-del-juego.md#71-movimiento-en-grid) | política de paso en el núcleo | Pendiente |
 | P-03 | Rango exacto del factor aleatorio de combate | [03 §7.2](03-reglas-del-juego.md#72-combate) | [`/data/combate.json#/combate/factorAleatorio`](../data/combate.json) | Pendiente |
-| P-04 | Rango de ataque, contraataque y flanqueo | [03 §7.2](03-reglas-del-juego.md#72-combate) | `/data/combate.json#/combate` y políticas | Pendiente |
+| P-04 | Métrica y rango de ataque, contraataque y flanqueo | [03 §7.2](03-reglas-del-juego.md#72-combate) | `/data/combate.json#/combate/rangoAtaque` y políticas | Pendiente |
 | P-05 | Recursos, costes, tiempos de construcción y producción, población | [03 §7.4](03-reglas-del-juego.md#74-economía-edificios-y-edades) | `recursos.json`, `edificios.json`, `unidades.json` | Pendiente |
 | P-06 | Edades y árbol tecnológico | [03 §7.4](03-reglas-del-juego.md#74-economía-edificios-y-edades) | `edades.json`, `tecnologias.json` | Pendiente |
 | P-07 | Condiciones de victoria | [03 §7.4](03-reglas-del-juego.md#74-economía-edificios-y-edades) | configuración de partida | Pendiente |

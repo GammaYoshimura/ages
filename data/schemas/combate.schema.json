@@ -7,7 +7,7 @@
     "completo": { "type": "boolean" },
     "combate": {
       "type": "object",
-      "required": ["factorAleatorio"],
+      "required": ["factorAleatorio", "rangoAtaque"],
       "additionalProperties": false,
       "properties": {
         "factorAleatorio": {
@@ -17,6 +17,16 @@
           "properties": {
             "minimo": { "type": ["number", "null"] },
             "maximo": { "type": ["number", "null"] }
+          }
+        },
+        "rangoAtaque": {
+          "type": "object",
+          "required": ["metrica", "minimo", "maximo"],
+          "additionalProperties": false,
+          "properties": {
+            "metrica": { "type": ["string", "null"], "enum": ["manhattan", "chebyshev", null] },
+            "minimo": { "type": ["integer", "null"], "minimum": 0 },
+            "maximo": { "type": ["integer", "null"], "minimum": 0 }
           }
         }
       }

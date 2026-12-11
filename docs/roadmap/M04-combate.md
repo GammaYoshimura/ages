@@ -39,11 +39,13 @@
 - Esfuerzo: S
 
 ### M4.04 — Rango de ataque
-- Descripción: Comprobar la distancia según los datos (P-04)
-- Archivos/módulos: core/rules/range.go
+- Descripción: Comprobar el alcance con la métrica configurable y los límites de datos (P-04)
+- Archivos/módulos: core/data/combat.go, core/rules/range.go, data/combate.json
 - Dependencias: M4.03
 - Criterios de aceptación:
   - un objetivo fuera de rango se rechaza
+  - configuración faltante o métrica desconocida devuelve error
+  - la métrica y los límites originales permanecen pendientes; los tests usan rangos sintéticos
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestRango
 - Esfuerzo: S

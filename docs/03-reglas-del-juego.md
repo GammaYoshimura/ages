@@ -55,7 +55,7 @@ Reglas generales:
 ### 7.2 Combate
 - Daño base: `floor(dañoBase × ventajaAtacanteDefensor × (1 − bonusDefensaTerreno))`. La tabla de ventajas aporta el multiplicador atacante vs. defensor. La elección queda registrada en [D-29](decisiones.md#d-29).
 - **Factor aleatorio** con el RNG con semilla; rango exacto **[COMPLETAR]**.
-- Rango, contraataque y flanqueo **[COMPLETAR]**.
+- Rango y métrica de distancia, contraataque y flanqueo **[COMPLETAR]**; la métrica se configura en `/data/combate.json` y no se presume la del original ([P-04](pendientes-del-original.md#marcados-en-el-original)).
 - La unidad sin vida se elimina, se libera su casilla y se emite el evento.
 - Tabla de ventajas en el campo `ventajas` de `/data/ventajas.json`: `{ atacante: { defensor: multiplicador } }`.
 
