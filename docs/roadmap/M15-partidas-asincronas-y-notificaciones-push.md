@@ -2,7 +2,7 @@
 
 > Partidas con plazo largo, cola de avisos y envío de push.
 
-- Posición en el orden de ejecución: 16 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 17 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 13 (M15.01 – M15.13).
 
 ## Micromilestones

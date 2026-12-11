@@ -2,7 +2,7 @@
 
 > Anuncios mínimos, consentimiento UMP, política de privacidad y borrado desde la app.
 
-- Posición en el orden de ejecución: 20 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 21 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 12 (M19.01 – M19.12).
 
 ## Micromilestones

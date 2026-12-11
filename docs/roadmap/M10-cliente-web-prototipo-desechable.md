@@ -2,7 +2,7 @@
 
 > Render del mapa, cámara, selección, panel, UI de turno y reloj, conectado al servidor y sin reglas. Primer punto jugable.
 
-- Posición en el orden de ejecución: 6 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 6 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 25 (M10.01 – M10.25).
 
 ## Micromilestones

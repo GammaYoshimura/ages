@@ -32,6 +32,7 @@ Fecha de creación: 2026-12-10. Las revisiones posteriores se fechan en su fila.
 | <a id="d-27"></a>D-27 | El protocolo no especifica la respuesta a una consulta rechazada por frecuencia | Responder con `error_consulta` y los campos `idConsulta`, `codigo` y `motivo` | Mantener la correlación de la consulta sin presentar el rechazo como un comando fallido |
 | <a id="d-28"></a>D-28 | El protocolo no especifica cómo comunica el cliente una secuencia de estado desfasada | El cliente envía `resincronizar` con `partidaId` y `seqEstado`; el servidor compara la secuencia y, si difiere, responde con `estado_completo` | Recuperar estado sin mezclar `seqEstado` con la secuencia de idempotencia de los comandos |
 | <a id="d-29"></a>D-29 | La fórmula no especificaba cómo combina la defensa del terreno con el daño y la ventaja | Aprobado el 2026-12-11: `floor(dañoBase × ventaja × (1 − bonusDefensa))` | Convertir el bonus de defensa en reducción porcentual y fijar el redondeo hacia abajo |
+| <a id="d-31"></a>D-31 | No hay un flujo para que el propietario cree mapas y escenarios sin editar JSON a mano | Añadido por petición del propietario el 2026-12-11: editor visual local de desarrollo en `/tools/editor-mapas`, separado del juego publicado; autoría y exportación de mapas de partidas y escenarios de historia en `/data/mapas`, según M23 | Permitir que el propietario produzca contenido para integrarlo en el juego mientras continúa el desarrollo de mecánicas y menús |
 
 ## Propuestas a confirmar por el propietario
 

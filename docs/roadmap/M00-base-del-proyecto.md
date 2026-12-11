@@ -2,7 +2,7 @@
 
 > Repositorio, módulo Go, estructura de carpetas, Makefile, compilación `arm64`, linters, CI local. |
 
-- Posición en el orden de ejecución: 1 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 1 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 12 (M0.01 – M0.12).
 
 ## Micromilestones

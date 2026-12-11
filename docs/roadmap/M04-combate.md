@@ -2,7 +2,7 @@
 
 > Tabla de ventajas, factor aleatorio, ataque, muerte de unidades.
 
-- Posición en el orden de ejecución: 7 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 7 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 15 (M4.01 – M4.15).
 
 ## Micromilestones

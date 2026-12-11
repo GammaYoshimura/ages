@@ -2,7 +2,7 @@
 
 > Separar lobby y servidores de partida, con directorio, latidos, entradas firmadas y reasignación.
 
-- Posición en el orden de ejecución: 21 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 22 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 16 (M20.01 – M20.16).
 
 ## Micromilestones

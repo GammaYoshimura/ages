@@ -2,7 +2,7 @@
 
 > WebSocket, partida en memoria, comandos y eventos, consultas de previsualización, reloj en servidor (sin base de datos todavía) y `docs/protocolo.md`.
 
-- Posición en el orden de ejecución: 5 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 5 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 26 (M9.01 – M9.26).
 
 ## Micromilestones

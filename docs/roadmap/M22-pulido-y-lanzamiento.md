@@ -2,7 +2,7 @@
 
 > Tutorial, sonido, animaciones, repeticiones, fichas de tienda y página del juego.
 
-- Posición en el orden de ejecución: 23 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 24 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 15 (M22.01 – M22.15).
 
 ## Micromilestones

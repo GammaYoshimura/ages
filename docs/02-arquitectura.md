@@ -61,7 +61,7 @@ Decisión (propietario): **Go solo en el backend.** El núcleo de simulación (`
 /client-web  prototipo web desechable (TypeScript), sin reglas de juego
 /client-flutter  cliente definitivo para móvil y escritorio
 /data        unidades, edificios, edades, tecnologías, mapas (JSON) y esquemas de validación
-/tools       simulador IA vs IA, validador de datos, entrenador de perfiles de bots
+/tools       simulador IA vs IA, validador de datos, entrenador de perfiles de bots y editor local de mapas (solo desarrollo; ver M23)
 /deploy      unidades systemd, Caddyfile, scripts de despliegue y copia de seguridad
 /docs        documentación
 ```

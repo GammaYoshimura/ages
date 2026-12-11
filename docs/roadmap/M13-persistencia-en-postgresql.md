@@ -2,7 +2,7 @@
 
 > Esquema, comandos más instantáneas, reconexión, reinicio seguro con temporizadores recuperados.
 
-- Posición en el orden de ejecución: 14 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 15 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 19 (M13.01 – M13.19).
 
 ## Micromilestones

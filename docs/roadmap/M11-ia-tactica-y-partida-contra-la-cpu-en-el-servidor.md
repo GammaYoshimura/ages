@@ -2,7 +2,7 @@
 
 > Capa táctica de la CPU y partida contra ella alojada en el servidor.
 
-- Posición en el orden de ejecución: 12 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 13 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 13 (M11.01 – M11.13).
 
 ## Micromilestones

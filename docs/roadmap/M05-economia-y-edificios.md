@@ -2,7 +2,7 @@
 
 > Recursos, recolección, construcción, producción, población.
 
-- Posición en el orden de ejecución: 8 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 8 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)). M5.01–M5.02 se ejecutan antes de M23; M5.03–M5.21, después.
 - Micromilestones: 21 (M5.01 – M5.21).
 
 ## Micromilestones

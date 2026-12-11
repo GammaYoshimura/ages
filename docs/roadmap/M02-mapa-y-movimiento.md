@@ -2,7 +2,7 @@
 
 > Tiles, terrenos, Dijkstra, casillas alcanzables, comando `MOVER`.
 
-- Posición en el orden de ejecución: 3 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 3 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 18 (M2.01 – M2.18).
 
 ## Micromilestones

@@ -2,7 +2,7 @@
 
 > Reescritura del cliente sobre el protocolo ya estable, Android primero, después iOS y escritorio.
 
-- Posición en el orden de ejecución: 19 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 20 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 25 (M18.01 – M18.25).
 
 ## Micromilestones

@@ -2,7 +2,7 @@
 
 > Modelo de tiempos, modelo de errores, perfiles, entrenador fuera de línea.
 
-- Posición en el orden de ejecución: 17 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 18 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 15 (M16.01 – M16.15).
 
 ## Micromilestones

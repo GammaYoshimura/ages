@@ -2,7 +2,7 @@
 
 > Capa estratégica y niveles de dificultad.
 
-- Posición en el orden de ejecución: 13 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 14 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 12 (M12.01 – M12.12).
 
 ## Micromilestones

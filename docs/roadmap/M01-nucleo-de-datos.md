@@ -2,7 +2,7 @@
 
 > Tipos, RNG con semilla, carga y validación de `/data` contra esquema, generador de ids.
 
-- Posición en el orden de ejecución: 2 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 2 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 17 (M1.01 – M1.17).
 
 ## Micromilestones

@@ -2,7 +2,7 @@
 
 > Si el original tiene niebla de guerra, el servidor solo envía lo que el jugador ve (condicional).
 
-- Posición en el orden de ejecución: 11 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 12 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 11 (M8.01 – M8.11).
 
 ## Micromilestones

@@ -2,7 +2,7 @@
 
 > Operación en el entorno ARM de 2 GB.
 
-- Posición en el orden de ejecución: 22 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 23 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 16 (M21.01 – M21.16).
 
 ## Micromilestones

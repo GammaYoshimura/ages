@@ -2,7 +2,7 @@
 
 > Recolectar y depositar, construir hasta terminar, mantener posición.
 
-- Posición en el orden de ejecución: 10 de 23 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
+- Posición en el orden de ejecución: 11 de 24 (ver [11-roadmap.md](../11-roadmap.md#orden-de-ejecucion)).
 - Micromilestones: 10 (M7.01 – M7.10).
 
 ## Micromilestones
