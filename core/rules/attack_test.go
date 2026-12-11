@@ -124,10 +124,41 @@ func TestApplyAttackRunsInjectedCounterPolicy(t *testing.T) {
 	}
 }
 
+func TestApplyAttackRunsInjectedFlankPolicy(t *testing.T) {
+	state := attackTestState()
+	attackerID, targetID := model.UnitID(1), model.UnitID(2)
+	damage := 3
+	minimum, maximum := 1, 2
+	metric := data.DistanceManhattan
+	command := rules.Command{
+		Type: "ATACAR", PlayerID: 1, UnitID: &attackerID, TargetID: &targetID,
+		CalculatedDamage: &damage,
+		AttackRange:      data.AttackRangeDefinition{Metric: &metric, Minimum: &minimum, Maximum: &maximum},
+		FlankPolicy:      fixedFlankPolicy{damage: 5},
+	}
+
+	result, emitted, err := rules.Apply(state, command)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := result.Units[targetID].Health; got != 5 {
+		t.Fatalf("vida del defensor tras flanqueo sintético = %d, se esperaba 5", got)
+	}
+	if len(emitted) != 1 || emitted[0].AppliedDamage == nil || *emitted[0].AppliedDamage != 5 {
+		t.Fatalf("daño tras política de flanqueo = %+v", emitted)
+	}
+}
+
 type fixedCounterPolicy struct{ damage int }
 
 func (policy fixedCounterPolicy) CounterDamage(_ *model.GameState, _, _ model.Unit) (int, bool, error) {
 	return policy.damage, true, nil
+}
+
+type fixedFlankPolicy struct{ damage int }
+
+func (policy fixedFlankPolicy) AdjustDamage(_ model.GameState, _, _ model.Unit, _ int) (int, error) {
+	return policy.damage, nil
 }
 
 func TestApplyAttackRejectsInvalidTargetWithoutMutation(t *testing.T) {

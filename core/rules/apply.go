@@ -20,6 +20,7 @@ type Command struct {
 	CalculatedDamage *int                       `json:"-"`
 	AttackRange      data.AttackRangeDefinition `json:"-"`
 	CounterPolicy    CounterPolicy              `json:"-"`
+	FlankPolicy      FlankPolicy                `json:"-"`
 }
 
 // Apply valida el tipo de comando y devuelve un estado aislado para mutaciones posteriores.
@@ -34,7 +35,22 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 		if command.CalculatedDamage == nil {
 			return state.Clone(), nil, fmt.Errorf("falta el daño calculado por el servidor para ATACAR")
 		}
-		result, damage, err := ApplyAttack(state, command, *command.CalculatedDamage, command.AttackRange)
+		damage := *command.CalculatedDamage
+		if command.FlankPolicy != nil && command.UnitID != nil && command.TargetID != nil {
+			attacker, attackerExists := state.Units[*command.UnitID]
+			target, targetExists := state.Units[*command.TargetID]
+			if attackerExists && targetExists {
+				adjusted, err := command.FlankPolicy.AdjustDamage(state.Clone(), attacker, target, damage)
+				if err != nil {
+					return state.Clone(), nil, err
+				}
+				if adjusted < 0 {
+					return state.Clone(), nil, fmt.Errorf("daño ajustado por flanqueo negativo no válido")
+				}
+				damage = adjusted
+			}
+		}
+		result, damage, err := ApplyAttack(state, command, damage, command.AttackRange)
 		if err != nil {
 			return result, nil, err
 		}

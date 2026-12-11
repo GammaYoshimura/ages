@@ -107,10 +107,11 @@
 
 ### M4.10 — Gancho de flanqueo
 - Descripción: Interfaz `FlankPolicy`, desactivada por defecto (P-04)
-- Archivos/módulos: core/rules/flank.go
+- Archivos/módulos: core/rules/flank.go, core/rules/apply.go
 - Dependencias: M4.09
 - Criterios de aceptación:
   - con la política activa cambia el daño
+  - sin política configurada el daño calculado no cambia
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestFlanqueoGancho
 - Esfuerzo: S
