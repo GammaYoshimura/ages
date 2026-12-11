@@ -74,10 +74,11 @@
 
 ### M4.07 — Evento DAÑO
 - Descripción: Emitir el evento con atacante, objetivo y daño
-- Archivos/módulos: core/events/events.go
+- Archivos/módulos: core/events/events.go, core/rules/apply.go, core/rules/mover.go
 - Dependencias: M4.06
 - Criterios de aceptación:
   - el evento trae los valores aplicados
+  - el JSON del evento no incluye campos irrelevantes de movimiento o turno
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestAtacarEventos
 - Esfuerzo: S

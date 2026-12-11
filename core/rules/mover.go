@@ -41,11 +41,13 @@ func move(state model.GameState, command Command) (model.GameState, []events.Eve
 			break
 		}
 	}
+	from := origin
+	to := *command.Destination
 	return result, []events.Event{{
 		Type:   events.UnitMoved,
 		UnitID: updated.ID,
-		From:   origin,
-		To:     *command.Destination,
+		From:   &from,
+		To:     &to,
 		Path:   path,
 	}}, nil
 }

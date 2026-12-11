@@ -1,6 +1,7 @@
 package rules_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"edades/core/data"
@@ -46,12 +47,22 @@ func TestApplyDispatchesAttackUsingServerCalculatedDamage(t *testing.T) {
 		AttackRange:      data.AttackRangeDefinition{Metric: &metric, Minimum: &minimum, Maximum: &maximum},
 	}
 
-	result, _, err := rules.Apply(state, command)
+	result, emitted, err := rules.Apply(state, command)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if result.Units[targetID].Health != 7 || result.Units[attackerID].ActionsLeft != 0 {
 		t.Fatalf("resultado ATACAR inesperado: vida=%d acciones=%d", result.Units[targetID].Health, result.Units[attackerID].ActionsLeft)
+	}
+	if len(emitted) != 1 || emitted[0].Type != "DAÑO" || emitted[0].AttackerID == nil || *emitted[0].AttackerID != attackerID || emitted[0].TargetID == nil || *emitted[0].TargetID != targetID || emitted[0].AppliedDamage == nil || *emitted[0].AppliedDamage != 3 {
+		t.Fatalf("evento de daño inesperado: %+v", emitted)
+	}
+	encoded, err := json.Marshal(emitted[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(encoded) != `{"evento":"DAÑO","idAtacante":1,"idObjetivo":2,"daño":3}` {
+		t.Fatalf("JSON de DAÑO inesperado: %s", encoded)
 	}
 }
 

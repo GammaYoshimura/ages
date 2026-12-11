@@ -34,7 +34,14 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 			return state.Clone(), nil, fmt.Errorf("falta el daño calculado por el servidor para ATACAR")
 		}
 		result, _, err := applyAttack(state, command, *command.CalculatedDamage, command.AttackRange)
-		return result, nil, err
+		if err != nil {
+			return result, nil, err
+		}
+		attackerID, targetID, appliedDamage := *command.UnitID, *command.TargetID, result.Units[*command.TargetID].Health
+		appliedDamage = state.Units[targetID].Health - appliedDamage
+		return result, []events.Event{{
+			Type: events.Damage, AttackerID: &attackerID, TargetID: &targetID, AppliedDamage: &appliedDamage,
+		}}, nil
 	case "FINALIZAR_DIA":
 		if err := validateForApply(state, command); err != nil {
 			return state.Clone(), nil, err

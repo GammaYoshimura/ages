@@ -19,7 +19,7 @@ func TestMover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(events) != 1 || events[0].Type != "UNIDAD_MOVIDA" || events[0].UnitID != 1 || events[0].From != (model.Pos{}) || events[0].To != destination || !reflect.DeepEqual(events[0].Path, []model.Pos{{}, {X: 1}, {X: 2}}) {
+	if len(events) != 1 || events[0].Type != "UNIDAD_MOVIDA" || events[0].UnitID != 1 || events[0].From == nil || *events[0].From != (model.Pos{}) || events[0].To == nil || *events[0].To != destination || !reflect.DeepEqual(events[0].Path, []model.Pos{{}, {X: 1}, {X: 2}}) {
 		t.Fatalf("evento de movimiento inesperado: %+v", events)
 	}
 	unit := result.Units[1]
@@ -50,7 +50,7 @@ func TestMoverEmiteEvento(t *testing.T) {
 		t.Fatalf("eventos = %+v, se esperaba uno", events)
 	}
 	event := events[0]
-	if event.Type != "UNIDAD_MOVIDA" || event.UnitID != 1 || event.From != (model.Pos{}) || event.To != destination || !reflect.DeepEqual(event.Path, wantPath) {
+	if event.Type != "UNIDAD_MOVIDA" || event.UnitID != 1 || event.From == nil || *event.From != (model.Pos{}) || event.To == nil || *event.To != destination || !reflect.DeepEqual(event.Path, wantPath) {
 		t.Fatalf("evento = %+v, se esperaba origen, destino y camino %v", event, wantPath)
 	}
 }
