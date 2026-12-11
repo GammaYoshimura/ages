@@ -96,6 +96,12 @@ function mount(root: HTMLElement): void {
     let selectedUnit: number | null = null;
     let reachable: Array<{ x: number; y: number }> = [];
     const context = canvas.getContext("2d");
+    const endTurn = createEndTurnButton(document, () => {
+      commandSequence++;
+      sendEndTurnCommand(client, commandID(match.jugador, commandSequence), commandSequence);
+    });
+    endTurn.disabled = true;
+    controls.append(endTurn);
 
     const draw = (state: GameState | null): void => {
       if (!context || !state?.mapa || !state.mapa.length) return;
@@ -112,14 +118,18 @@ function mount(root: HTMLElement): void {
     };
 
     store.subscribe(({ state }) => {
-      if (state && (state.jugadores?.length ?? 0) >= 2) {
-        board.classList.remove("hidden");
+      const ready = (state?.jugadores?.length ?? 0) >= 2;
+      const hasMap = (state?.mapa?.length ?? 0) > 0;
+      board.classList.toggle("hidden", !hasMap);
+      endTurn.disabled = !ready || state?.jugadorActivo !== match.jugador;
+      if (!state) {
+        status.textContent = "Conectando con el servidor…";
+      } else if (!ready) {
+        status.textContent = "Mapa de prueba. Esperando a que el segundo jugador abra la invitación…";
+      } else {
         status.textContent = state.jugadorActivo === match.jugador
           ? "Tu turno. Selecciona tu unidad y pulsa una casilla azul para moverla."
           : "Partida conectada. Esperando el turno del rival.";
-      } else {
-        board.classList.add("hidden");
-        status.textContent = "Esperando a que el segundo jugador abra la invitación…";
       }
       draw(state);
     });
@@ -161,15 +171,9 @@ function mount(root: HTMLElement): void {
       }
     }, 1000);
 
-    const endTurn = createEndTurnButton(document, () => {
-      commandSequence++;
-      sendEndTurnCommand(client, commandID(match.jugador, commandSequence), commandSequence);
-    });
-    controls.append(endTurn);
-
     canvas.addEventListener("click", (event) => {
       const state = store.getSnapshot().state;
-      if (!context || !state?.mapa || state.jugadorActivo !== match.jugador) return;
+      if (!context || !state?.mapa || (state.jugadores?.length ?? 0) < 2 || state.jugadorActivo !== match.jugador) return;
       const rect = canvas.getBoundingClientRect();
       const point = pointerToCanvasPoint(event.clientX, event.clientY, rect, canvas.width, canvas.height);
       const map = state.mapa;
