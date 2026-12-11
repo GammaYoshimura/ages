@@ -62,11 +62,12 @@
 - Esfuerzo: S
 
 ### M4.06 — Comando ATACAR
-- Descripción: Aplica el daño y consume la acción
-- Archivos/módulos: core/rules/atacar.go
+- Descripción: Aplicar el daño calculado por el servidor y consumir una acción al ejecutar `ATACAR`
+- Archivos/módulos: core/rules/apply.go, core/rules/attack.go
 - Dependencias: M4.05
 - Criterios de aceptación:
   - baja la vida del objetivo y la unidad pierde la acción
+  - rechaza objetivo aliado, muerto, fuera de rango o atacante sin acciones y no muta el estado al fallar
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestAtacar
 - Esfuerzo: M

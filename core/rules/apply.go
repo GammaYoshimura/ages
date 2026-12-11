@@ -4,17 +4,21 @@ package rules
 import (
 	"fmt"
 
+	"edades/core/data"
 	"edades/core/events"
 	"edades/core/model"
 )
 
 type Command struct {
-	Type        string         `json:"comando"`
-	PlayerID    model.PlayerID `json:"idJugador"`
-	UnitID      *model.UnitID  `json:"idUnidad,omitempty"`
-	Destination *model.Pos     `json:"destino,omitempty"`
-	Sequence    uint64         `json:"seq"`
-	NowMS       *int64         `json:"-"`
+	Type             string                     `json:"comando"`
+	PlayerID         model.PlayerID             `json:"idJugador"`
+	UnitID           *model.UnitID              `json:"idUnidad,omitempty"`
+	TargetID         *model.UnitID              `json:"idObjetivo,omitempty"`
+	Destination      *model.Pos                 `json:"destino,omitempty"`
+	Sequence         uint64                     `json:"seq"`
+	NowMS            *int64                     `json:"-"`
+	CalculatedDamage *int                       `json:"-"`
+	AttackRange      data.AttackRangeDefinition `json:"-"`
 }
 
 // Apply valida el tipo de comando y devuelve un estado aislado para mutaciones posteriores.
@@ -25,6 +29,12 @@ func Apply(state model.GameState, command Command) (model.GameState, []events.Ev
 			return state.Clone(), nil, err
 		}
 		return move(state, command)
+	case "ATACAR":
+		if command.CalculatedDamage == nil {
+			return state.Clone(), nil, fmt.Errorf("falta el daño calculado por el servidor para ATACAR")
+		}
+		result, _, err := applyAttack(state, command, *command.CalculatedDamage, command.AttackRange)
+		return result, nil, err
 	case "FINALIZAR_DIA":
 		if err := validateForApply(state, command); err != nil {
 			return state.Clone(), nil, err

@@ -9,11 +9,14 @@ import (
 type ErrorCode string
 
 const (
-	ErrorOutOfTurn   ErrorCode = "FUERA_DE_TURNO"
-	ErrorDuplicate   ErrorCode = "COMANDO_DUPLICADO"
-	ErrorForeignUnit ErrorCode = "UNIDAD_AJENA"
-	ErrorTimeExpired ErrorCode = "TIEMPO_AGOTADO"
-	ErrorUnreachable ErrorCode = "NO_ALCANZABLE"
+	ErrorOutOfTurn     ErrorCode = "FUERA_DE_TURNO"
+	ErrorDuplicate     ErrorCode = "COMANDO_DUPLICADO"
+	ErrorForeignUnit   ErrorCode = "UNIDAD_AJENA"
+	ErrorTimeExpired   ErrorCode = "TIEMPO_AGOTADO"
+	ErrorUnreachable   ErrorCode = "NO_ALCANZABLE"
+	ErrorInvalidTarget ErrorCode = "OBJETIVO_INVALIDO"
+	ErrorNoActions     ErrorCode = "SIN_ACCIONES"
+	ErrorOutOfRange    ErrorCode = "FUERA_DE_RANGO"
 )
 
 // CommandError provides a stable protocol code and a readable reason.
