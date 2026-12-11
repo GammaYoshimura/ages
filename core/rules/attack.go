@@ -10,7 +10,18 @@ import (
 // ApplyAttack applies server-calculated damage and consumes one action.
 // The damage amount must be calculated by trusted server code, never supplied by a client.
 func ApplyAttack(state model.GameState, command Command, damage int, attackRange data.AttackRangeDefinition) (model.GameState, int, error) {
-	return applyAttack(state, command, damage, attackRange)
+	result, applied, err := applyAttack(state, command, damage, attackRange)
+	if err != nil {
+		return result, 0, err
+	}
+	if command.TargetID != nil {
+		if target, exists := result.Units[*command.TargetID]; exists && target.Health == 0 {
+			if err := removeDeadUnit(&result, *command.TargetID); err != nil {
+				return state.Clone(), 0, err
+			}
+		}
+	}
+	return result, applied, nil
 }
 
 func applyAttack(state model.GameState, command Command, damage int, attackRange data.AttackRangeDefinition) (model.GameState, int, error) {

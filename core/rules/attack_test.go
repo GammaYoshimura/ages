@@ -66,6 +66,39 @@ func TestApplyDispatchesAttackUsingServerCalculatedDamage(t *testing.T) {
 	}
 }
 
+func TestApplyAttackKillsUnitFreesTileAndEmitsEventsInOrder(t *testing.T) {
+	state := attackTestState()
+	state.Map = make([][]model.Tile, 1)
+	state.Map[0] = make([]model.Tile, 3)
+	state.Map[0][0].Occupant = model.Occupant{Kind: model.OccupantUnit, ID: 1}
+	state.Map[0][2].Occupant = model.Occupant{Kind: model.OccupantUnit, ID: 2}
+	attackerID, targetID := model.UnitID(1), model.UnitID(2)
+	damage := 12
+	minimum, maximum := 1, 2
+	metric := data.DistanceManhattan
+
+	result, emitted, err := rules.Apply(state, rules.Command{
+		Type: "ATACAR", PlayerID: 1, UnitID: &attackerID, TargetID: &targetID,
+		CalculatedDamage: &damage,
+		AttackRange:      data.AttackRangeDefinition{Metric: &metric, Minimum: &minimum, Maximum: &maximum},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, exists := result.Units[targetID]; exists {
+		t.Fatal("la unidad derrotada sigue en el estado")
+	}
+	if result.Map[0][2].Occupant.Kind != model.OccupantNone {
+		t.Fatalf("casilla de unidad derrotada no quedó libre: %+v", result.Map[0][2].Occupant)
+	}
+	if len(emitted) != 2 || emitted[0].Type != "DAÑO" || emitted[1].Type != "UNIDAD_MUERTA" || emitted[1].UnitID != targetID {
+		t.Fatalf("eventos de derrota inesperados: %+v", emitted)
+	}
+	if got := state.Units[targetID].Health; got != 10 {
+		t.Fatalf("el estado de entrada se mutó: vida=%d", got)
+	}
+}
+
 func TestApplyAttackRejectsInvalidTargetWithoutMutation(t *testing.T) {
 	state := attackTestState()
 	attackerID, targetID := model.UnitID(1), model.UnitID(3)

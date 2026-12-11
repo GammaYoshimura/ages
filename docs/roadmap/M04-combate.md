@@ -85,10 +85,11 @@
 
 ### M4.08 — Muerte de unidad
 - Descripción: Eliminar la unidad sin vida, liberar la casilla y emitir UNIDAD_MUERTA
-- Archivos/módulos: core/rules/death.go
+- Archivos/módulos: core/rules/death.go, core/rules/attack.go, core/events/events.go
 - Dependencias: M4.07
 - Criterios de aceptación:
   - la casilla queda libre y la unidad desaparece
+  - el ataque letal emite DAÑO antes que UNIDAD_MUERTA
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestMuerte
 - Esfuerzo: S

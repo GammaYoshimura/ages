@@ -8,6 +8,7 @@ type Type string
 const (
 	UnitMoved   Type = "UNIDAD_MOVIDA"
 	Damage      Type = "DAÑO"
+	UnitDied    Type = "UNIDAD_MUERTA"
 	TurnChanged Type = "CAMBIO_TURNO"
 	MatchEnded  Type = "FIN_PARTIDA"
 )
