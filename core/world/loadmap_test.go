@@ -57,6 +57,22 @@ func TestCargarDocumentoMapaVersionado(t *testing.T) {
 	}
 }
 
+func TestCasillaSinTerrenoSoloSeAdmiteEnDocumentoEditable(t *testing.T) {
+	encoded := `{"version":1,"metadatos":{"id":"mapa-borrador","tipo":"partida","nombre":"Borrador"},"terrenos":[[null,"terreno-ficticio-a"]]}`
+	terrains := map[string]model.Terrain{"terreno-ficticio-a": {Type: "terreno-ficticio-a"}}
+	directory := fstest.MapFS{"mapa.json": {Data: []byte(encoded)}}
+	document, err := world.LoadMapDocument(directory, "mapa.json", terrains)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if document.Grid[0][0].Terrain.Type != "" {
+		t.Fatalf("casilla sin pintar tiene terreno %+v", document.Grid[0][0].Terrain)
+	}
+	if _, err := world.LoadMap(directory, "mapa.json", terrains); err == nil || !strings.Contains(err.Error(), "falta pintar terreno en (0,0)") {
+		t.Fatalf("el mapa de partida debía rechazar la casilla sin terreno, error = %v", err)
+	}
+}
+
 func TestCargarMapaRechazaEntradaInvalida(t *testing.T) {
 	terrains := map[string]model.Terrain{"terreno-ficticio-a": {Type: "terreno-ficticio-a"}}
 	for _, test := range []struct {

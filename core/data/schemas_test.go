@@ -30,6 +30,13 @@ func TestEsquemaMapaV1(t *testing.T) {
 	if err := schema.Validate(valid); err != nil {
 		t.Fatalf("el mapa válido no cumple el esquema: %v", err)
 	}
+	draft, err := jsonschema.UnmarshalJSON(strings.NewReader(`{"version":1,"metadatos":{"id":"mapa-borrador","tipo":"partida","nombre":"Borrador"},"terrenos":[[null]],"recursos":[[null]]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := schema.Validate(draft); err != nil {
+		t.Fatalf("el borrador con terreno sin pintar no cumple el esquema: %v", err)
+	}
 	invalid, err := jsonschema.UnmarshalJSON(strings.NewReader(`{"version":2,"metadatos":{"id":"mapa-prueba","tipo":"otro","nombre":"Mapa"},"terrenos":[["terreno-ficticio"]]}`))
 	if err != nil {
 		t.Fatal(err)

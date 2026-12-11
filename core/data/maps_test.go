@@ -20,6 +20,14 @@ func TestValidarMapas(t *testing.T) {
 	}
 }
 
+func TestValidarBorradorConTerrenoSinPintar(t *testing.T) {
+	draft := strings.Replace(validMapV1, `"terrenos":[["terreno-ficticio-a","terreno-ficticio-a"]]`, `"terrenos":[["terreno-ficticio-a",null]]`, 1)
+	count, err := data.ValidateMaps(mapValidationFS(t, draft), mapValidationDefinitions())
+	if err != nil || count != 1 {
+		t.Fatalf("borrador vacío rechazado: mapas=%d error=%v", count, err)
+	}
+}
+
 func TestValidarMapasInformaReferenciasDimensionesYPosiciones(t *testing.T) {
 	tests := []struct {
 		name    string

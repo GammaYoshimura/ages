@@ -14,7 +14,7 @@ type mapDefinition struct {
 	Version           *int                 `json:"version,omitempty"`
 	Metadata          *MapMetadata         `json:"metadatos,omitempty"`
 	InitialPlacements []InitialPlacement   `json:"colocacionesIniciales,omitempty"`
-	Terrains          [][]string           `json:"terrenos"`
+	Terrains          [][]*string          `json:"terrenos"`
 	Resources         *[][]*model.Resource `json:"recursos,omitempty"`
 }
 
@@ -44,6 +44,13 @@ func LoadMap(dir fs.FS, path string, terrains map[string]model.Terrain) (Grid, e
 	document, err := LoadMapDocument(dir, path, terrains)
 	if err != nil {
 		return nil, err
+	}
+	for y, row := range document.Grid {
+		for x, tile := range row {
+			if tile.Terrain.Type == "" {
+				return nil, fmt.Errorf("mapa %s: falta pintar terreno en (%d,%d)", path, x, y)
+			}
+		}
 	}
 	return document.Grid, nil
 }
@@ -91,9 +98,15 @@ func LoadMapDocument(dir fs.FS, path string, terrains map[string]model.Terrain) 
 			return MapDocument{}, fmt.Errorf("mapa %s: fila %d tiene %d casillas, se esperaban %d", path, y, len(row), width)
 		}
 		for x, terrainID := range row {
-			terrain, exists := terrains[terrainID]
+			if terrainID == nil {
+				continue
+			}
+			if strings.TrimSpace(*terrainID) == "" {
+				return MapDocument{}, fmt.Errorf("mapa %s: ID de terreno vacío en (%d,%d); usa null para una casilla sin pintar", path, x, y)
+			}
+			terrain, exists := terrains[*terrainID]
 			if !exists {
-				return MapDocument{}, fmt.Errorf("mapa %s: terreno desconocido %q en (%d,%d)", path, terrainID, x, y)
+				return MapDocument{}, fmt.Errorf("mapa %s: terreno desconocido %q en (%d,%d)", path, *terrainID, x, y)
 			}
 			grid[y][x].Terrain = terrain
 		}
