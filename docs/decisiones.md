@@ -1,6 +1,6 @@
 # Decisiones e incoherencias resueltas
 
-Fecha de todas las entradas: 2026-12-10. Las decisiones del propietario del original **no se han cambiado**. Las filas marcadas **Propuesta** necesitan confirmación del propietario antes de darse por cerradas.
+Fecha de creación: 2026-12-10. Las revisiones posteriores se fechan en su fila. Las decisiones del propietario del original **no se han cambiado**. Las filas marcadas **Propuesta** necesitan confirmación del propietario antes de darse por cerradas.
 
 ## Resueltas
 
@@ -31,6 +31,7 @@ Fecha de todas las entradas: 2026-12-10. Las decisiones del propietario del orig
 | <a id="d-26"></a>D-26 | El prototipo web debe presentar el tablero con vista isométrica inspirada en los juegos de estrategia por turnos de Nintendo DS | Dibujar el grid del servidor con proyección isométrica de proporción 2:1 en M10.05. El cliente convierte sus clics a las coordenadas del grid. Los marcadores y los recursos visuales son propios | Dar al prototipo la vista solicitada y conservar el protocolo y las reglas de la partida en el servidor |
 | <a id="d-27"></a>D-27 | El protocolo no especifica la respuesta a una consulta rechazada por frecuencia | Responder con `error_consulta` y los campos `idConsulta`, `codigo` y `motivo` | Mantener la correlación de la consulta sin presentar el rechazo como un comando fallido |
 | <a id="d-28"></a>D-28 | El protocolo no especifica cómo comunica el cliente una secuencia de estado desfasada | El cliente envía `resincronizar` con `partidaId` y `seqEstado`; el servidor compara la secuencia y, si difiere, responde con `estado_completo` | Recuperar estado sin mezclar `seqEstado` con la secuencia de idempotencia de los comandos |
+| <a id="d-29"></a>D-29 | La fórmula no especificaba cómo combina la defensa del terreno con el daño y la ventaja | Aprobado el 2026-12-11: `floor(dañoBase × ventaja × (1 − bonusDefensa))` | Convertir el bonus de defensa en reducción porcentual y fijar el redondeo hacia abajo |
 
 ## Propuestas a confirmar por el propietario
 

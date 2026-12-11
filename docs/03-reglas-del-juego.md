@@ -53,7 +53,7 @@ Reglas generales:
 - La interfaz pinta las casillas alcanzables al seleccionar la unidad.
 
 ### 7.2 Combate
-- Daño base modificado por la **tabla de ventajas** (multiplicador por tipo atacante vs. defensor) y por el terreno del defensor.
+- Daño base: `floor(dañoBase × ventajaAtacanteDefensor × (1 − bonusDefensaTerreno))`. La tabla de ventajas aporta el multiplicador atacante vs. defensor. La elección queda registrada en [D-29](decisiones.md#d-29).
 - **Factor aleatorio** con el RNG con semilla; rango exacto **[COMPLETAR]**.
 - Rango, contraataque y flanqueo **[COMPLETAR]**.
 - La unidad sin vida se elimina, se libera su casilla y se emite el evento.
