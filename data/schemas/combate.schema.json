@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["completo", "combate"],
+  "additionalProperties": false,
+  "properties": {
+    "completo": { "type": "boolean" },
+    "combate": {
+      "type": "object",
+      "required": ["factorAleatorio"],
+      "additionalProperties": false,
+      "properties": {
+        "factorAleatorio": {
+          "type": "object",
+          "required": ["minimo", "maximo"],
+          "additionalProperties": false,
+          "properties": {
+            "minimo": { "type": ["number", "null"] },
+            "maximo": { "type": ["number", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-var catalogNames = [...]string{"terrenos", "recursos", "unidades", "edificios", "edades", "tecnologias", "ventajas"}
+var catalogNames = [...]string{"terrenos", "recursos", "unidades", "edificios", "edades", "tecnologias", "ventajas", "combate"}
 
 const schemaDir = "../../data/schemas"
 

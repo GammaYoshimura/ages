@@ -29,10 +29,11 @@
 
 ### M4.03 — Factor aleatorio
 - Descripción: Rango del factor leído de datos (P-03) y sorteado con el RNG del estado
-- Archivos/módulos: core/rules/damage.go
+- Archivos/módulos: core/data/combat.go, core/rules/damage_factor.go, data/combate.json
 - Dependencias: M4.02
 - Criterios de aceptación:
-  - el factor cae en el rango y avanza el RNG
+  - el factor se sortea uniformemente en `[mínimo, máximo)` y avanza el RNG del estado
+  - `/data/combate.json` conserva el rango original como pendiente y el fixture usa valores claramente ficticios
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestFactorAleatorioRango
 - Esfuerzo: S

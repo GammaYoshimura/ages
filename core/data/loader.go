@@ -44,6 +44,7 @@ type Definitions struct {
 	Ages         []AgeType
 	Technologies []TechnologyType
 	Advantages   map[string]map[string]*float64
+	Combat       CombatDefinition
 	Complete     map[string]bool
 	Pending      []string
 }
@@ -62,6 +63,7 @@ func Load(dir fs.FS) (Definitions, error) {
 		{"edades", &definitions.Ages},
 		{"tecnologias", &definitions.Technologies},
 		{"ventajas", &definitions.Advantages},
+		{"combate", &definitions.Combat},
 	}
 	for _, catalog := range catalogs {
 		complete, pending, err := loadCatalog(dir, catalog.name, catalog.content)

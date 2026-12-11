@@ -1,0 +1,9 @@
+{
+  "completo": true,
+  "combate": {
+    "factorAleatorio": {
+      "minimo": 0.9,
+      "maximo": 1.1
+    }
+  }
+}
