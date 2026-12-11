@@ -51,11 +51,12 @@
 - Esfuerzo: S
 
 ### M4.05 — Objetivos atacables
-- Descripción: `Targets(state, unit)` devuelve los enemigos al alcance
+- Descripción: `Targets(state, attackerID, attackRange)` devuelve los IDs de enemigos vivos al alcance, de forma determinista
 - Archivos/módulos: core/rules/targets.go
 - Dependencias: M4.04
 - Criterios de aceptación:
   - no incluye aliados ni objetivos fuera de rango
+  - el resultado está ordenado por ID y no muta el estado
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)
 - Tests: TestObjetivos
 - Esfuerzo: S

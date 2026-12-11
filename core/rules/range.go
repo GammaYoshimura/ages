@@ -10,18 +10,27 @@ import (
 // InAttackRange reports whether target is within the configured inclusive range.
 // The original game's metric and values remain pending in /data.
 func InAttackRange(attacker, target model.Pos, attackRange data.AttackRangeDefinition) (bool, error) {
-	if attackRange.Metric == nil || attackRange.Minimum == nil || attackRange.Maximum == nil {
-		return false, fmt.Errorf("el rango o la métrica de ataque están pendientes")
+	if err := validateAttackRange(attackRange); err != nil {
+		return false, err
 	}
-	if *attackRange.Minimum < 0 || *attackRange.Maximum < *attackRange.Minimum {
-		return false, fmt.Errorf("rango de ataque no válido: mínimo=%d máximo=%d", *attackRange.Minimum, *attackRange.Maximum)
-	}
-
 	distance, err := attackDistance(attacker, target, *attackRange.Metric)
 	if err != nil {
 		return false, err
 	}
 	return distance >= *attackRange.Minimum && distance <= *attackRange.Maximum, nil
+}
+
+func validateAttackRange(attackRange data.AttackRangeDefinition) error {
+	if attackRange.Metric == nil || attackRange.Minimum == nil || attackRange.Maximum == nil {
+		return fmt.Errorf("el rango o la métrica de ataque están pendientes")
+	}
+	if *attackRange.Minimum < 0 || *attackRange.Maximum < *attackRange.Minimum {
+		return fmt.Errorf("rango de ataque no válido: mínimo=%d máximo=%d", *attackRange.Minimum, *attackRange.Maximum)
+	}
+	if _, err := attackDistance(model.Pos{}, model.Pos{}, *attackRange.Metric); err != nil {
+		return err
+	}
+	return nil
 }
 
 func attackDistance(from, to model.Pos, metric data.DistanceMetric) (int, error) {
