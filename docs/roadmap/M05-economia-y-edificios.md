@@ -19,7 +19,7 @@
 
 ### M5.02 — Recursos en casillas
 - Descripción: Tipo y cantidad de recurso en un Tile
-- Archivos/módulos: core/model/tile.go
+- Archivos/módulos: core/model/tile.go, core/world/loadmap.go, core/testdata/mapas/escenario-ficticio.json
 - Dependencias: M5.01
 - Criterios de aceptación:
   - cargar un mapa con recursos

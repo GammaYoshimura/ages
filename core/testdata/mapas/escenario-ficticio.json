@@ -2,5 +2,9 @@
   "terrenos": [
     ["terreno-ficticio-a", "terreno-ficticio-b", "terreno-ficticio-a"],
     ["terreno-ficticio-a", "terreno-ficticio-a", "terreno-ficticio-c"]
+  ],
+  "recursos": [
+    [null, { "tipo": "recurso-ficticio-a", "cantidad": 3 }, null],
+    [null, null, null]
   ]
 }

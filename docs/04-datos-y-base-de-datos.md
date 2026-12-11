@@ -26,7 +26,7 @@ Las instantáneas usan JSON determinista con un sobre que contiene `version` (in
 `modoContadorTurnos` debe configurarse como `por_jugador` o `por_ronda`; cuál corresponde al original sigue pendiente en [P-15](pendientes-del-original.md#derivados-no-marcados-pero-necesarios-para-implementar).
 
 ### 4.2 Tile
-Terreno (tipo, coste de movimiento, transitable, bonus de defensa), recurso opcional (tipo, cantidad), ocupante (unidad, edificio o ninguno).
+Terreno (tipo, coste de movimiento, transitable, bonus de defensa), recurso opcional (tipo, cantidad), ocupante (unidad, edificio o ninguno). En los archivos de mapa, `terrenos` es una matriz rectangular de IDs de terreno y `recursos`, cuando aparece, es una matriz paralela de objetos `{ "tipo": id, "cantidad": número }` o `null`; ambas matrices comparten dimensiones. El editor M23 usa este mismo formato.
 
 ### 4.3 Unit
 Id, tipo, dueño, posición, vida actual y máxima, daño base, puntos de movimiento por turno y restantes, acciones por turno y restantes, orden persistente opcional, inventario si aplica. Los valores se cargan de `/data/unidades.json` y siguen pendientes cuando el original no los proporciona.
