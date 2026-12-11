@@ -10,7 +10,7 @@
 ### M4.01 — Carga de la tabla de ventajas
 - Descripción: Leer `ventajas.json` como matriz atacante-defensor
 - Archivos/módulos: core/data/ventajas.go
-- Dependencias: M10.25
+- Dependencias: M10.23 (despliegue inicial del prototipo)
 - Criterios de aceptación:
   - el fixture carga y un tipo desconocido da error
   - `scripts/ci.sh` en verde (el proyecto compila y los tests pasan)

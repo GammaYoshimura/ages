@@ -28,11 +28,11 @@ Los números de milestone no cambian, pero se ejecutan en este orden para tener 
 
 ## Tramo prioritario del prototipo web <a id="tramo-prioritario-del-prototipo-web"></a>
 
-Se conserva el orden de milestones M0 → M1 → M2 → M3 → M9 → M10. Para habilitar una partida de movimiento en el dominio lo antes posible, ejecutar los micromilestones de M10 en este orden:
+Se conserva el orden de milestones M0 → M1 → M2 → M3 → M9 → M10. Para habilitar una partida de movimiento en el dominio y añadir combate pronto, ejecutar los micromilestones en este orden:
 
-**M10.01–M10.07 → M10.10 → M10.12 → M10.13 → M10.16 → M10.21 → M10.23 → M10.08–M10.09 → M10.11 → M10.14–M10.15 → M10.17–M10.20 → M10.22 → M10.24 → M10.25**
+**M10.01–M10.07 → M10.10 → M10.12 → M10.13 → M10.16 → M10.21 → M10.23 → M4.01–M4.15 → M10.08–M10.09 → M10.11 → M10.14–M10.15 → M10.17–M10.20 → M10.22 → M10.24 → M10.25**
 
-El primer prototipo web jugable se publica al completar M10.23. Incluye crear y compartir una partida entre dos pestañas, ver el grid isométrico y mover las unidades por las casillas que ofrece el servidor. El resto de M10 sigue siendo obligatorio antes de cerrar el milestone. M4–M8 amplían las reglas de la partida después de este hito inicial, sin completar valores pendientes del original ([D-25](decisiones.md#d-25), [D-26](decisiones.md#d-26)).
+M10.23 publica el prototipo inicial de movimiento: crear y compartir una partida entre dos pestañas, ver el grid isométrico y mover las unidades por las casillas que ofrece el servidor. Para incorporar combate cuanto antes, ejecutar M4 inmediatamente después del despliegue usando solo fixtures sintéticas señaladas como ficticias; no completar `/data` ni afirmar que esos valores pertenecen al original. Luego se retoman los micros pendientes de M10. Todos los micros y cierres siguen siendo obligatorios ([D-25](decisiones.md#d-25), [D-26](decisiones.md#d-26)).
 
 ## Milestones
 
