@@ -36,7 +36,7 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ### M23.03 — Editor local de desarrollo
 - Descripción: Crear el servicio de desarrollo local que sirve la herramienta y lee/escribe únicamente mapas bajo `/data/mapas`.
-- Archivos/módulos: tools/editor-mapas.
+- Archivos/módulos: tools/editor-mapas/main.go, tools/editor-mapas/store.go, tools/editor-mapas/README.md.
 - Dependencias: M23.02.
 - Criterios de aceptación:
   - se inicia con un comando local documentado y no requiere desplegarlo en el servidor público
