@@ -24,9 +24,9 @@ func TestEditorSoloGuardaYLeeEnLaBibliotecaDeMapas(t *testing.T) {
 		t.Fatalf("biblioteca vacía: código %d", list.StatusCode)
 	}
 
-	response := request(t, server.Client(), http.MethodPut, server.URL+"/api/mapas/bosque-prueba", validMapJSON("bosque-prueba"))
-	if response.StatusCode != http.StatusNoContent {
-		t.Fatalf("guardar mapa: código %d, cuerpo %q", response.StatusCode, readBody(t, response))
+	response := request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas", validMapJSON("bosque-prueba"))
+	if response.StatusCode != http.StatusCreated {
+		t.Fatalf("crear mapa: código %d, cuerpo %q", response.StatusCode, readBody(t, response))
 	}
 	if _, err := os.Stat(filepath.Join(directory, "bosque-prueba.json")); err != nil {
 		t.Fatalf("no se guardó bajo el directorio permitido: %v", err)
@@ -39,6 +39,27 @@ func TestEditorSoloGuardaYLeeEnLaBibliotecaDeMapas(t *testing.T) {
 	response = request(t, server.Client(), http.MethodGet, server.URL+"/api/mapas", "")
 	if body := readBody(t, response); response.StatusCode != http.StatusOK || body != "[\"bosque-prueba\"]\n" {
 		t.Fatalf("biblioteca tras guardar: código %d cuerpo %s", response.StatusCode, body)
+	}
+	response = request(t, server.Client(), http.MethodPut, server.URL+"/api/mapas/bosque-prueba", strings.Replace(validMapJSON("bosque-prueba"), "Mapa prueba", "Bosque editado", 1))
+	if response.StatusCode != http.StatusNoContent {
+		t.Fatalf("actualizar mapa: código %d, cuerpo %q", response.StatusCode, readBody(t, response))
+	}
+	response = request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas", validMapJSON("bosque-prueba"))
+	_ = readBody(t, response)
+	if response.StatusCode != http.StatusConflict {
+		t.Fatalf("crear con ID existente respondió %d", response.StatusCode)
+	}
+	response = request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas/bosque-prueba/renombrar", `{"id":"bosque-nuevo","nombre":"Bosque editado"}`)
+	if response.StatusCode != http.StatusNoContent {
+		t.Fatalf("renombrar mapa: código %d, cuerpo %q", response.StatusCode, readBody(t, response))
+	}
+	response = request(t, server.Client(), http.MethodGet, server.URL+"/api/mapas/bosque-nuevo", "")
+	body := readBody(t, response)
+	if response.StatusCode != http.StatusOK || !strings.Contains(body, `"id": "bosque-nuevo"`) || !strings.Contains(body, `"nombre": "Bosque editado"`) {
+		t.Fatalf("metadatos del mapa renombrado: código %d cuerpo %s", response.StatusCode, body)
+	}
+	if _, err := os.Stat(filepath.Join(directory, "bosque-prueba.json")); !os.IsNotExist(err) {
+		t.Fatalf("el archivo con el ID anterior sigue presente: %v", err)
 	}
 }
 
@@ -64,7 +85,12 @@ func TestEditorRechazaTraversalMetodosYJSONInvalido(t *testing.T) {
 	response := request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas/mapa", validMapJSON("mapa"))
 	_ = readBody(t, response)
 	if response.StatusCode != http.StatusMethodNotAllowed {
-		t.Errorf("POST respondió %d", response.StatusCode)
+		t.Errorf("POST de ruta de mapa respondió %d", response.StatusCode)
+	}
+	response = request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas", validMapJSON("mapa"))
+	_ = readBody(t, response)
+	if response.StatusCode != http.StatusCreated {
+		t.Fatalf("no se pudo preparar mapa de prueba: %d", response.StatusCode)
 	}
 	response = request(t, server.Client(), http.MethodPut, server.URL+"/api/mapas/mapa", `{}`)
 	_ = readBody(t, response)
@@ -73,6 +99,22 @@ func TestEditorRechazaTraversalMetodosYJSONInvalido(t *testing.T) {
 	}
 	if content, err := os.ReadFile(outside); err != nil || string(content) != "secreto" {
 		t.Fatalf("un intento de traversal cambió el archivo ajeno: %q, error %v", content, err)
+	}
+}
+
+func TestEditorSirveLaInterfazLocal(t *testing.T) {
+	handler, err := newMapHandler(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	for path, contains := range map[string]string{"/": "Mapas y escenarios", "/ui/app.js": "No se guardó; el borrador sigue abierto"} {
+		response := request(t, server.Client(), http.MethodGet, server.URL+path, "")
+		body := readBody(t, response)
+		if response.StatusCode != http.StatusOK || !strings.Contains(body, contains) {
+			t.Errorf("interfaz %s: código %d, contiene %q", path, response.StatusCode, contains)
+		}
 	}
 }
 

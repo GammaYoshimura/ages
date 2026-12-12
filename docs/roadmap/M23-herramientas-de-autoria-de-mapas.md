@@ -48,14 +48,14 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ### M23.04 — Crear, abrir y guardar mapas
 - Descripción: Interfaz de biblioteca para crear, abrir, duplicar, renombrar y guardar mapas en el proyecto.
-- Archivos/módulos: tools/editor-mapas/ui.
+- Archivos/módulos: tools/editor-mapas/ui, tools/editor-mapas/store.go, tools/editor-mapas/store_test.go, tools/editor-mapas/README.md.
 - Dependencias: M23.03.
 - Criterios de aceptación:
   - el usuario puede crear un mapa vacío, reabrirlo y conservar sus cambios
   - se evita sobrescribir otro mapa sin avisar
   - los errores de escritura se muestran sin perder el contenido sin guardar
   - `scripts/ci.sh` en verde
-- Tests: flujo de biblioteca y persistencia JSON.
+- Tests: interfaz servida localmente; crear, actualizar, listar, leer y renombrar JSON; conflicto de ID existente.
 - Esfuerzo: M
 
 ### M23.05 — Pintura isométrica de terrenos
