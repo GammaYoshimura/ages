@@ -11,11 +11,7 @@ import (
 )
 
 func TestEditorSoloGuardaYLeeEnLaBibliotecaDeMapas(t *testing.T) {
-	directory := t.TempDir()
-	handler, err := newMapHandler(directory)
-	if err != nil {
-		t.Fatal(err)
-	}
+	handler, directory, _ := newTestMapHandler(t)
 	server := httptest.NewServer(handler)
 	defer server.Close()
 
@@ -64,13 +60,9 @@ func TestEditorSoloGuardaYLeeEnLaBibliotecaDeMapas(t *testing.T) {
 }
 
 func TestEditorRechazaTraversalMetodosYJSONInvalido(t *testing.T) {
-	directory := t.TempDir()
-	outside := filepath.Join(filepath.Dir(directory), "secreto.json")
+	handler, _, dataDirectory := newTestMapHandler(t)
+	outside := filepath.Join(dataDirectory, "secreto.json")
 	if err := os.WriteFile(outside, []byte("secreto"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	handler, err := newMapHandler(directory)
-	if err != nil {
 		t.Fatal(err)
 	}
 	server := httptest.NewServer(handler)
@@ -103,10 +95,7 @@ func TestEditorRechazaTraversalMetodosYJSONInvalido(t *testing.T) {
 }
 
 func TestEditorSirveLaInterfazLocal(t *testing.T) {
-	handler, err := newMapHandler(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
+	handler, _, _ := newTestMapHandler(t)
 	server := httptest.NewServer(handler)
 	defer server.Close()
 	for path, contains := range map[string]string{"/": "Mapas y escenarios", "/ui/app.js": "No se guardó; el borrador sigue abierto", "/ui/isometria.mjs": "casillaEnPunto", "/ui/colocaciones.mjs": "validarColocaciones", "/ui/editor.css": "map-canvas-wrap"} {
@@ -119,16 +108,8 @@ func TestEditorSirveLaInterfazLocal(t *testing.T) {
 }
 
 func TestEditorLeeSoloElCatalogoDeTerrenosDelDirectorioDeDatos(t *testing.T) {
-	dataDirectory := t.TempDir()
-	mapsDirectory := filepath.Join(dataDirectory, "mapas")
-	if err := os.MkdirAll(mapsDirectory, 0o755); err != nil {
-		t.Fatal(err)
-	}
+	handler, _, dataDirectory := newTestMapHandler(t)
 	if err := os.WriteFile(filepath.Join(dataDirectory, "terrenos.json"), []byte(`{"completo":false,"terrenos":[{"id":"pradera"}]}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	handler, err := newMapHandler(mapsDirectory)
-	if err != nil {
 		t.Fatal(err)
 	}
 	server := httptest.NewServer(handler)
@@ -141,11 +122,7 @@ func TestEditorLeeSoloElCatalogoDeTerrenosDelDirectorioDeDatos(t *testing.T) {
 }
 
 func TestEditorDevuelveIDsDeCatalogosSinExponerValoresDelJuego(t *testing.T) {
-	dataDirectory := t.TempDir()
-	mapsDirectory := filepath.Join(dataDirectory, "mapas")
-	if err := os.MkdirAll(mapsDirectory, 0o755); err != nil {
-		t.Fatal(err)
-	}
+	handler, _, dataDirectory := newTestMapHandler(t)
 	fixtures := map[string]string{
 		"unidades.json":  `{"completo":false,"unidades":[{"id":"unidad-prueba","vida":17,"dañoBase":4}]}`,
 		"edificios.json": `{"completo":true,"edificios":[{"id":"edificio-prueba","vida":22,"huella":[{"x":0,"y":0},{"x":1,"y":0}]}]}`,
@@ -155,10 +132,6 @@ func TestEditorDevuelveIDsDeCatalogosSinExponerValoresDelJuego(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dataDirectory, name), []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-	}
-	handler, err := newMapHandler(mapsDirectory)
-	if err != nil {
-		t.Fatal(err)
 	}
 	server := httptest.NewServer(handler)
 	defer server.Close()
@@ -188,6 +161,40 @@ func TestEditorDevuelveIDsDeCatalogosSinExponerValoresDelJuego(t *testing.T) {
 	}
 }
 
+func TestEditorGuardaYExportaMapasDePartidaYEscenariosValidados(t *testing.T) {
+	handler, mapsDirectory, _ := newTestMapHandler(t)
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	for _, kind := range []string{"partida", "historia"} {
+		id := "mapa-" + kind
+		encoded := strings.Replace(validMapJSON(id), `"tipo":"partida"`, `"tipo":"`+kind+`"`, 1)
+		create := request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas", encoded)
+		if create.StatusCode != http.StatusCreated {
+			t.Fatalf("guardar %s: código %d, cuerpo %q", kind, create.StatusCode, readBody(t, create))
+		}
+		export := request(t, server.Client(), http.MethodGet, server.URL+"/api/mapas/"+id+"/exportar", "")
+		body := readBody(t, export)
+		if export.StatusCode != http.StatusOK || body != encoded {
+			t.Fatalf("exportar %s: código %d, contenido %s", kind, export.StatusCode, body)
+		}
+		if filename := export.Header.Get("Content-Disposition"); filename != `attachment; filename="`+id+`.json"` {
+			t.Fatalf("nombre del archivo exportado %q", filename)
+		}
+		if _, err := os.Stat(filepath.Join(mapsDirectory, id+".json")); err != nil {
+			t.Fatalf("el archivo exportado no está versionado en data/mapas: %v", err)
+		}
+	}
+	invalid := strings.Replace(validMapJSON("mapa-terreno-desconocido"), `[[null]]`, `[["no-existe-en-catalogo"]]`, 1)
+	response := request(t, server.Client(), http.MethodPost, server.URL+"/api/mapas", invalid)
+	body := readBody(t, response)
+	if response.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(body, "terreno desconocido") {
+		t.Fatalf("se guardó una referencia de catálogo inválida: código %d cuerpo %s", response.StatusCode, body)
+	}
+	if _, err := os.Stat(filepath.Join(mapsDirectory, "mapa-terreno-desconocido.json")); !os.IsNotExist(err) {
+		t.Fatalf("se persistió el mapa inválido: %v", err)
+	}
+}
+
 func TestEditorSoloEscuchaEnLoopback(t *testing.T) {
 	for _, address := range []string{"127.0.0.1:8091", "[::1]:8091", "localhost:8091"} {
 		if err := validateLocalAddress(address); err != nil {
@@ -201,6 +208,53 @@ func TestEditorSoloEscuchaEnLoopback(t *testing.T) {
 
 func validMapJSON(id string) string {
 	return `{"version":1,"metadatos":{"id":"` + id + `","tipo":"partida","nombre":"Mapa prueba"},"terrenos":[[null]]}`
+}
+
+func newTestMapHandler(t *testing.T) (http.Handler, string, string) {
+	t.Helper()
+	dataDirectory := t.TempDir()
+	source := filepath.Join("..", "..", "data")
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		t.Fatalf("leer datos del proyecto: %v", err)
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
+			continue
+		}
+		copyTestFile(t, filepath.Join(source, entry.Name()), filepath.Join(dataDirectory, entry.Name()))
+	}
+	if err := os.MkdirAll(filepath.Join(dataDirectory, "schemas"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	schemaDirectory := filepath.Join(source, "schemas")
+	schemas, err := os.ReadDir(schemaDirectory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, schema := range schemas {
+		if schema.IsDir() || filepath.Ext(schema.Name()) != ".json" {
+			continue
+		}
+		copyTestFile(t, filepath.Join(schemaDirectory, schema.Name()), filepath.Join(dataDirectory, "schemas", schema.Name()))
+	}
+	mapsDirectory := filepath.Join(dataDirectory, "mapas")
+	handler, err := newMapHandler(mapsDirectory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return handler, mapsDirectory, dataDirectory
+}
+
+func copyTestFile(t *testing.T, source, destination string) {
+	t.Helper()
+	encoded, err := os.ReadFile(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(destination, encoded, 0o600); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func request(t *testing.T, client *http.Client, method, url, body string) *http.Response {

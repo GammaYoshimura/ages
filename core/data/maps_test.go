@@ -20,6 +20,17 @@ func TestValidarMapas(t *testing.T) {
 	}
 }
 
+func TestValidarDocumentoDeMapaParaExportar(t *testing.T) {
+	if err := data.ValidateMapDocument(mapValidationFS(t, validMapV1), "prueba.json", []byte(validMapV1), mapValidationDefinitions()); err != nil {
+		t.Fatal(err)
+	}
+	invalid := strings.Replace(validMapV1, "unidad-ficticia-a", "unidad-ausente", 1)
+	err := data.ValidateMapDocument(mapValidationFS(t, invalid), "prueba.json", []byte(invalid), mapValidationDefinitions())
+	if err == nil || !strings.Contains(err.Error(), "ID de catálogo desconocido") {
+		t.Fatalf("no se rechazó la referencia inválida: %v", err)
+	}
+}
+
 func TestValidarBorradorConTerrenoSinPintar(t *testing.T) {
 	draft := strings.Replace(validMapV1, `"terrenos":[["terreno-ficticio-a","terreno-ficticio-a"]]`, `"terrenos":[["terreno-ficticio-a",null]]`, 1)
 	count, err := data.ValidateMaps(mapValidationFS(t, draft), mapValidationDefinitions())

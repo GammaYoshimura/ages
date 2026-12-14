@@ -195,6 +195,7 @@ function render() {
   document.querySelector("#json-preview").textContent = JSON.stringify(current, null, 2);
   document.querySelector("#duplicate").disabled = !exists || dirty;
   document.querySelector("#rename").disabled = !exists || dirty;
+  document.querySelector("#export-map").disabled = !exists || dirty;
   document.querySelector("#undo-terrain").disabled = history.pasado.length === 0;
   document.querySelector("#redo-terrain").disabled = history.futuro.length === 0;
   drawMap();
@@ -561,6 +562,22 @@ document.querySelector("#move-placement").addEventListener("click", () => {
   setPlacementMessage(placementMode ? "Haz clic en una casilla destino para mover el elemento." : "");
 });
 document.querySelector("#delete-placement").addEventListener("click", deleteSelectedPlacement);
+document.querySelector("#export-map").addEventListener("click", async () => {
+  if (!current || !exists || dirty) return;
+  try {
+    const response = await fetch(`/api/mapas/${encodeURIComponent(current.metadatos.id)}/exportar`);
+    if (!response.ok) throw new Error((await response.text()).trim() || `Error HTTP ${response.status}`);
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${current.metadatos.id}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showNotice("JSON validado exportado.");
+  } catch (error) {
+    showNotice(`No se pudo exportar: ${error.message}`, true);
+  }
+});
 
 document.querySelector("#paint-tool").addEventListener("click", (event) => {
   paintTool = "paint";

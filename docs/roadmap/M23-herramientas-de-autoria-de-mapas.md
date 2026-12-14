@@ -85,14 +85,14 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ### M23.07 — Escenarios de historia y exportación
 - Descripción: Guardar metadatos de escenario de historia junto con el mapa y generar archivos listos para revisión e integración en el juego.
-- Archivos/módulos: tools/editor-mapas/ui, data/mapas, docs/04-datos-y-base-de-datos.md.
+- Archivos/módulos: tools/editor-mapas/ui, tools/editor-mapas/store.go, core/data/maps.go, data/mapas, docs/04-datos-y-base-de-datos.md.
 - Dependencias: M23.06.
 - Criterios de aceptación:
   - el usuario puede etiquetar contenido para partida o historia y editar su nombre y descripción
   - guardar y exportar producen JSON validado y versionable bajo `/data/mapas`
   - no se simulan objetivos ni progresión de campaña hasta que las reglas de historia estén documentadas
   - `scripts/ci.sh` en verde
-- Tests: round-trip de escenarios de partida e historia.
+- Tests: round-trip de partida e historia; rechazo de esquema y referencias de catálogo inválidas.
 - Esfuerzo: M
 
 ### M23.08 — Cierre de M23

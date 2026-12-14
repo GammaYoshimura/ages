@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+
+	gamedata "edades/core/data"
 )
 
 const maxMapFileBytes = 2 << 20
@@ -62,6 +64,7 @@ func newMapHandler(directory string) (http.Handler, error) {
 	mux.HandleFunc("GET /api/catalogos/{tipo}", store.catalog)
 	mux.HandleFunc("GET /api/mapas", store.list)
 	mux.HandleFunc("POST /api/mapas", store.create)
+	mux.HandleFunc("GET /api/mapas/{id}/exportar", store.export)
 	mux.HandleFunc("GET /api/mapas/{id}", store.get)
 	mux.HandleFunc("PUT /api/mapas/{id}", store.put)
 	mux.HandleFunc("POST /api/mapas/{id}/renombrar", store.rename)
@@ -231,6 +234,10 @@ func (store *mapStore) create(response http.ResponseWriter, request *http.Reques
 	if err != nil {
 		return
 	}
+	if err := store.validateDocument(id, encoded); err != nil {
+		http.Error(response, err.Error(), http.StatusUnprocessableEntity)
+		return
+	}
 	path, _ := store.filePath(id)
 	store.mu.Lock()
 	defer store.mu.Unlock()
@@ -270,6 +277,10 @@ func (store *mapStore) put(response http.ResponseWriter, request *http.Request) 
 	}
 	encoded, _, err := readSubmittedMap(response, request, id)
 	if err != nil {
+		return
+	}
+	if err := store.validateDocument(id, encoded); err != nil {
+		http.Error(response, err.Error(), http.StatusUnprocessableEntity)
 		return
 	}
 	if err := writeAtomic(store.root, path, encoded); err != nil {
@@ -340,6 +351,10 @@ func (store *mapStore) rename(response http.ResponseWriter, request *http.Reques
 		http.Error(response, "no se pudo serializar el mapa", http.StatusInternalServerError)
 		return
 	}
+	if err := store.validateDocument(renameRequest.ID, encoded); err != nil {
+		http.Error(response, err.Error(), http.StatusUnprocessableEntity)
+		return
+	}
 	if err := writeAtomic(store.root, newPath, encoded); err != nil {
 		http.Error(response, "no se pudo guardar el mapa renombrado", http.StatusInternalServerError)
 		return
@@ -350,6 +365,45 @@ func (store *mapStore) rename(response http.ResponseWriter, request *http.Reques
 		return
 	}
 	response.WriteHeader(http.StatusNoContent)
+}
+
+func (store *mapStore) export(response http.ResponseWriter, request *http.Request) {
+	id := request.PathValue("id")
+	path, ok := store.filePath(id)
+	if !ok {
+		http.NotFound(response, request)
+		return
+	}
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		http.NotFound(response, request)
+		return
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxMapFileBytes {
+		http.Error(response, "el archivo de mapa no es válido", http.StatusBadRequest)
+		return
+	}
+	encoded, err := os.ReadFile(path)
+	if err != nil {
+		http.Error(response, "no se pudo leer el mapa", http.StatusInternalServerError)
+		return
+	}
+	if err := store.validateDocument(id, encoded); err != nil {
+		http.Error(response, err.Error(), http.StatusUnprocessableEntity)
+		return
+	}
+	response.Header().Set("Content-Type", "application/json; charset=utf-8")
+	response.Header().Set("Content-Disposition", `attachment; filename="`+id+`.json"`)
+	_, _ = response.Write(encoded)
+}
+
+func (store *mapStore) validateDocument(id string, encoded []byte) error {
+	dataDirectory := os.DirFS(filepath.Dir(store.root))
+	definitions, err := gamedata.Load(dataDirectory)
+	if err != nil {
+		return err
+	}
+	return gamedata.ValidateMapDocument(dataDirectory, id+".json", encoded, definitions)
 }
 
 func readSubmittedMap(response http.ResponseWriter, request *http.Request, expectedID string) ([]byte, string, error) {
