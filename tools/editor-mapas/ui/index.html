@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Editor local de mapas · edades</title>
     <link rel="stylesheet" href="/ui/style.css">
-    <script src="/ui/app.js" defer></script>
+    <link rel="stylesheet" href="/ui/editor.css">
+    <script src="/ui/app.js" type="module"></script>
   </head>
   <body>
     <header>
@@ -33,11 +34,24 @@
             <label>Tipo<select id="map-type"><option value="partida">Mapa de partida</option><option value="historia">Escenario de historia</option></select></label>
             <label>Descripción<textarea id="map-description" rows="3"></textarea></label>
           </div>
-          <div id="new-size" class="size-fields">
+          <div class="size-fields">
             <label>Ancho en casillas<input id="map-width" type="number" min="1" max="256" required></label>
             <label>Alto en casillas<input id="map-height" type="number" min="1" max="256" required></label>
+            <button type="button" id="resize-grid">Aplicar tamaño</button>
           </div>
           <p id="grid-summary" class="hint"></p>
+          <section class="terrain-editor" aria-label="Pintura de terrenos">
+            <div class="terrain-heading"><h3>Terreno</h3><span id="catalog-status" class="catalog-status">Cargando catálogo…</span></div>
+            <div class="paint-toolbar">
+              <label>Seleccionar terreno<select id="terrain-select"><option value="">Vacío · borrar</option></select></label>
+              <button type="button" id="paint-tool" aria-pressed="true">Pintar</button>
+              <button type="button" id="fill-tool" aria-pressed="false">Rellenar región</button>
+              <button type="button" id="undo-terrain" disabled>Deshacer</button>
+              <button type="button" id="redo-terrain" disabled>Rehacer</button>
+            </div>
+            <p id="catalog-pending" class="catalog-pending" hidden></p>
+            <div class="map-canvas-wrap"><canvas id="map-canvas" aria-label="Cuadrícula isométrica editable"></canvas></div>
+          </section>
           <div class="actions">
             <button type="submit" class="primary">Guardar</button>
             <button type="button" id="duplicate">Duplicar</button>

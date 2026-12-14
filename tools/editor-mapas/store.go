@@ -58,12 +58,51 @@ func newMapHandler(directory string) (http.Handler, error) {
 		_, _ = response.Write(encoded)
 	})
 	mux.Handle("GET /ui/", http.StripPrefix("/ui/", http.FileServer(http.FS(uiFiles))))
+	mux.HandleFunc("GET /api/terrenos", store.terrainCatalog)
 	mux.HandleFunc("GET /api/mapas", store.list)
 	mux.HandleFunc("POST /api/mapas", store.create)
 	mux.HandleFunc("GET /api/mapas/{id}", store.get)
 	mux.HandleFunc("PUT /api/mapas/{id}", store.put)
 	mux.HandleFunc("POST /api/mapas/{id}/renombrar", store.rename)
 	return mux, nil
+}
+
+func (store *mapStore) terrainCatalog(response http.ResponseWriter, request *http.Request) {
+	path := filepath.Join(filepath.Dir(store.root), "terrenos.json")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		http.NotFound(response, request)
+		return
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxMapFileBytes {
+		http.Error(response, "el catálogo de terrenos no es un archivo regular", http.StatusBadRequest)
+		return
+	}
+	encoded, err := os.ReadFile(path)
+	if err != nil || len(encoded) > maxMapFileBytes {
+		http.Error(response, "no se pudo leer el catálogo de terrenos", http.StatusInternalServerError)
+		return
+	}
+	var catalog struct {
+		Complete bool `json:"completo"`
+		Terrains []struct {
+			ID string `json:"id"`
+		} `json:"terrenos"`
+	}
+	if err := json.Unmarshal(encoded, &catalog); err != nil {
+		http.Error(response, "el catálogo de terrenos contiene JSON no válido", http.StatusBadRequest)
+		return
+	}
+	ids := make([]string, 0, len(catalog.Terrains))
+	for _, terrain := range catalog.Terrains {
+		if strings.TrimSpace(terrain.ID) != "" {
+			ids = append(ids, terrain.ID)
+		}
+	}
+	writeJSON(response, http.StatusOK, struct {
+		Complete bool     `json:"completo"`
+		IDs      []string `json:"ids"`
+	}{Complete: catalog.Complete, IDs: ids})
 }
 
 func (store *mapStore) list(response http.ResponseWriter, _ *http.Request) {

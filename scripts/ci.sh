@@ -7,6 +7,8 @@ cd -- "$(dirname -- "$0")/.."
 
 (cd client-web && npm ci && npm run test && npm run build)
 
+node --test tools/editor-mapas/ui/*.test.mjs
+
 unformatted=$(gofmt -l core server tools)
 if [[ -n "$unformatted" ]]; then
   printf 'Ejecuta make fmt para formatear estos archivos:\n%s\n' "$unformatted" >&2

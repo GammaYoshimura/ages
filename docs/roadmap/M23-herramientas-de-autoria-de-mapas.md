@@ -60,14 +60,14 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ### M23.05 — Pintura isométrica de terrenos
 - Descripción: Dibujar la cuadrícula en isométrico, cambiar su tamaño y pintar casillas usando el catálogo disponible.
-- Archivos/módulos: tools/editor-mapas/ui.
+- Archivos/módulos: tools/editor-mapas/ui, tools/editor-mapas/store.go, scripts/ci.sh.
 - Dependencias: M23.04.
 - Criterios de aceptación:
   - pintar, arrastrar y rellenar casillas produce las coordenadas del grid correctas
   - el terreno se selecciona desde `/data/terrenos.json`; el editor muestra claramente si los datos están pendientes
   - deshacer y rehacer recuperan las ediciones de terreno
   - `scripts/ci.sh` en verde
-- Tests: conversión isométrica, pintura y deshacer/rehacer.
+- Tests: conversión de coordenadas, pintura, relleno, redimensionado, deshacer/rehacer y lectura del catálogo pendiente.
 - Esfuerzo: M
 
 ### M23.06 — Colocación de elementos iniciales

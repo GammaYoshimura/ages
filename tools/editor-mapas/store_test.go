@@ -109,12 +109,34 @@ func TestEditorSirveLaInterfazLocal(t *testing.T) {
 	}
 	server := httptest.NewServer(handler)
 	defer server.Close()
-	for path, contains := range map[string]string{"/": "Mapas y escenarios", "/ui/app.js": "No se guardó; el borrador sigue abierto"} {
+	for path, contains := range map[string]string{"/": "Mapas y escenarios", "/ui/app.js": "No se guardó; el borrador sigue abierto", "/ui/isometria.mjs": "casillaEnPunto", "/ui/editor.css": "map-canvas-wrap"} {
 		response := request(t, server.Client(), http.MethodGet, server.URL+path, "")
 		body := readBody(t, response)
 		if response.StatusCode != http.StatusOK || !strings.Contains(body, contains) {
 			t.Errorf("interfaz %s: código %d, contiene %q", path, response.StatusCode, contains)
 		}
+	}
+}
+
+func TestEditorLeeSoloElCatalogoDeTerrenosDelDirectorioDeDatos(t *testing.T) {
+	dataDirectory := t.TempDir()
+	mapsDirectory := filepath.Join(dataDirectory, "mapas")
+	if err := os.MkdirAll(mapsDirectory, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dataDirectory, "terrenos.json"), []byte(`{"completo":false,"terrenos":[{"id":"pradera"}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	handler, err := newMapHandler(mapsDirectory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	response := request(t, server.Client(), http.MethodGet, server.URL+"/api/terrenos", "")
+	body := readBody(t, response)
+	if response.StatusCode != http.StatusOK || !strings.Contains(body, `"completo":false`) || !strings.Contains(body, `"pradera"`) {
+		t.Fatalf("respuesta del catálogo: código %d cuerpo %s", response.StatusCode, body)
 	}
 }
 
