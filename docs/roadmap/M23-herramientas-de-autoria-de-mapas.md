@@ -72,7 +72,7 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ### M23.06 — Colocación de elementos iniciales
 - Descripción: Colocar posiciones iniciales de jugadores, unidades, edificios y recursos mediante referencias a sus catálogos.
-- Archivos/módulos: tools/editor-mapas/ui, core/data.
+- Archivos/módulos: tools/editor-mapas/ui, tools/editor-mapas/store.go, tools/editor-mapas/store_test.go, scripts/ci.sh.
 - Dependencias: M23.05, M5.02.
 - Criterios de aceptación:
   - los elementos usan IDs existentes en `/data` y el editor no inventa estadísticas
@@ -80,7 +80,7 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
   - se pueden seleccionar, mover y eliminar colocaciones
   - colisiones y posiciones fuera del mapa se señalan antes de guardar
   - `scripts/ci.sh` en verde
-- Tests: creación, movimiento, borrado y validación de colocaciones.
+- Tests: lectura de IDs de catálogos sin estadísticas, creación/movimiento/borrado y validación de huellas.
 - Esfuerzo: M
 
 ### M23.07 — Escenarios de historia y exportación

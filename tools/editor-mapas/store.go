@@ -59,12 +59,84 @@ func newMapHandler(directory string) (http.Handler, error) {
 	})
 	mux.Handle("GET /ui/", http.StripPrefix("/ui/", http.FileServer(http.FS(uiFiles))))
 	mux.HandleFunc("GET /api/terrenos", store.terrainCatalog)
+	mux.HandleFunc("GET /api/catalogos/{tipo}", store.catalog)
 	mux.HandleFunc("GET /api/mapas", store.list)
 	mux.HandleFunc("POST /api/mapas", store.create)
 	mux.HandleFunc("GET /api/mapas/{id}", store.get)
 	mux.HandleFunc("PUT /api/mapas/{id}", store.put)
 	mux.HandleFunc("POST /api/mapas/{id}/renombrar", store.rename)
 	return mux, nil
+}
+
+func (store *mapStore) catalog(response http.ResponseWriter, request *http.Request) {
+	fieldByType := map[string]string{
+		"unidades":  "unidades",
+		"edificios": "edificios",
+		"recursos":  "recursos",
+	}
+	field, ok := fieldByType[request.PathValue("tipo")]
+	if !ok {
+		http.NotFound(response, request)
+		return
+	}
+	path := filepath.Join(filepath.Dir(store.root), field+".json")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		http.NotFound(response, request)
+		return
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxMapFileBytes {
+		http.Error(response, "el catálogo no es un archivo regular", http.StatusBadRequest)
+		return
+	}
+	encoded, err := os.ReadFile(path)
+	if err != nil {
+		http.Error(response, "no se pudo leer el catálogo", http.StatusInternalServerError)
+		return
+	}
+	var envelope struct {
+		Complete bool            `json:"completo"`
+		Items    json.RawMessage `json:"-"`
+	}
+	var document map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &document); err != nil {
+		http.Error(response, "el catálogo contiene JSON no válido", http.StatusBadRequest)
+		return
+	}
+	if err := json.Unmarshal(document["completo"], &envelope.Complete); err != nil || json.Unmarshal(document[field], &envelope.Items) != nil {
+		http.Error(response, "el catálogo no tiene el formato esperado", http.StatusBadRequest)
+		return
+	}
+	var rawItems []json.RawMessage
+	if err := json.Unmarshal(envelope.Items, &rawItems); err != nil {
+		http.Error(response, "la lista del catálogo no es válida", http.StatusBadRequest)
+		return
+	}
+	type footprintCell struct {
+		X int `json:"x"`
+		Y int `json:"y"`
+	}
+	items := make([]struct {
+		ID        string          `json:"id"`
+		Footprint []footprintCell `json:"huella,omitempty"`
+	}, 0, len(rawItems))
+	for _, raw := range rawItems {
+		var item struct {
+			ID        string          `json:"id"`
+			Footprint []footprintCell `json:"huella"`
+		}
+		if err := json.Unmarshal(raw, &item); err != nil || strings.TrimSpace(item.ID) == "" {
+			continue
+		}
+		items = append(items, struct {
+			ID        string          `json:"id"`
+			Footprint []footprintCell `json:"huella,omitempty"`
+		}{ID: item.ID, Footprint: item.Footprint})
+	}
+	writeJSON(response, http.StatusOK, struct {
+		Complete bool `json:"completo"`
+		Items    any  `json:"items"`
+	}{Complete: envelope.Complete, Items: items})
 }
 
 func (store *mapStore) terrainCatalog(response http.ResponseWriter, request *http.Request) {

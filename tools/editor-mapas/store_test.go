@@ -109,7 +109,7 @@ func TestEditorSirveLaInterfazLocal(t *testing.T) {
 	}
 	server := httptest.NewServer(handler)
 	defer server.Close()
-	for path, contains := range map[string]string{"/": "Mapas y escenarios", "/ui/app.js": "No se guardó; el borrador sigue abierto", "/ui/isometria.mjs": "casillaEnPunto", "/ui/editor.css": "map-canvas-wrap"} {
+	for path, contains := range map[string]string{"/": "Mapas y escenarios", "/ui/app.js": "No se guardó; el borrador sigue abierto", "/ui/isometria.mjs": "casillaEnPunto", "/ui/colocaciones.mjs": "validarColocaciones", "/ui/editor.css": "map-canvas-wrap"} {
 		response := request(t, server.Client(), http.MethodGet, server.URL+path, "")
 		body := readBody(t, response)
 		if response.StatusCode != http.StatusOK || !strings.Contains(body, contains) {
@@ -137,6 +137,54 @@ func TestEditorLeeSoloElCatalogoDeTerrenosDelDirectorioDeDatos(t *testing.T) {
 	body := readBody(t, response)
 	if response.StatusCode != http.StatusOK || !strings.Contains(body, `"completo":false`) || !strings.Contains(body, `"pradera"`) {
 		t.Fatalf("respuesta del catálogo: código %d cuerpo %s", response.StatusCode, body)
+	}
+}
+
+func TestEditorDevuelveIDsDeCatalogosSinExponerValoresDelJuego(t *testing.T) {
+	dataDirectory := t.TempDir()
+	mapsDirectory := filepath.Join(dataDirectory, "mapas")
+	if err := os.MkdirAll(mapsDirectory, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	fixtures := map[string]string{
+		"unidades.json":  `{"completo":false,"unidades":[{"id":"unidad-prueba","vida":17,"dañoBase":4}]}`,
+		"edificios.json": `{"completo":true,"edificios":[{"id":"edificio-prueba","vida":22,"huella":[{"x":0,"y":0},{"x":1,"y":0}]}]}`,
+		"recursos.json":  `{"completo":false,"recursos":[]}`,
+	}
+	for name, content := range fixtures {
+		if err := os.WriteFile(filepath.Join(dataDirectory, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	handler, err := newMapHandler(mapsDirectory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	for endpoint, want := range map[string][]string{
+		"unidades":  {`"completo":false`, `"unidad-prueba"`},
+		"edificios": {`"completo":true`, `"edificio-prueba"`, `"huella"`},
+		"recursos":  {`"completo":false`, `"items":[]`},
+	} {
+		response := request(t, server.Client(), http.MethodGet, server.URL+"/api/catalogos/"+endpoint, "")
+		body := readBody(t, response)
+		if response.StatusCode != http.StatusOK {
+			t.Errorf("catálogo %s respondió %d: %s", endpoint, response.StatusCode, body)
+		}
+		for _, fragment := range want {
+			if !strings.Contains(body, fragment) {
+				t.Errorf("catálogo %s no contiene %s: %s", endpoint, fragment, body)
+			}
+		}
+		if strings.Contains(body, `"vida"`) || strings.Contains(body, `"dañoBase"`) {
+			t.Errorf("catálogo %s expuso estadísticas que el editor no necesita: %s", endpoint, body)
+		}
+	}
+	response := request(t, server.Client(), http.MethodGet, server.URL+"/api/catalogos/ventajas", "")
+	_ = readBody(t, response)
+	if response.StatusCode != http.StatusNotFound {
+		t.Fatalf("se expuso catálogo no permitido: %d", response.StatusCode)
 	}
 }
 

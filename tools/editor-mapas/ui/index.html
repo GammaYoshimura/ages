@@ -51,6 +51,20 @@
             </div>
             <p id="catalog-pending" class="catalog-pending" hidden></p>
             <div class="map-canvas-wrap"><canvas id="map-canvas" aria-label="Cuadrícula isométrica editable"></canvas></div>
+            <section class="placement-tools" aria-label="Colocaciones iniciales y recursos">
+              <div class="terrain-heading"><h3>Colocaciones y recursos</h3><span id="placement-catalog-status" class="catalog-status">Cargando catálogos…</span></div>
+              <div class="placement-toolbar">
+                <label>Tipo<select id="placement-kind"><option value="unidad">Unidad</option><option value="edificio">Edificio</option><option value="recurso">Recurso</option></select></label>
+                <label>Elemento<select id="placement-item"></select></label>
+                <label id="placement-player-wrap">Jugador<input id="placement-player" type="number" min="1" step="1"></label>
+                <label id="placement-quantity-wrap" hidden>Cantidad<input id="placement-quantity" type="number" min="1" step="1"></label>
+                <button type="button" id="place-mode" disabled>Colocar en mapa</button>
+                <button type="button" id="move-placement" disabled>Mover seleccionado</button>
+                <button type="button" id="delete-placement" disabled>Eliminar seleccionado</button>
+              </div>
+              <p id="placement-status" class="placement-status" aria-live="polite"></p>
+              <ol id="placement-list" class="placement-list"></ol>
+            </section>
           </section>
           <div class="actions">
             <button type="submit" class="primary">Guardar</button>

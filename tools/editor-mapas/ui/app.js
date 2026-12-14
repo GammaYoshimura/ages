@@ -6,6 +6,7 @@ import {
   redimensionarCuadricula,
   rellenarRegion,
 } from "/ui/isometria.mjs";
+import { crearColocacion, eliminarColocacion, moverColocacion, validarColocaciones } from "/ui/colocaciones.mjs";
 
 const list = document.querySelector("#map-list");
 const form = document.querySelector("#map-form");
@@ -19,6 +20,8 @@ const fields = {
 };
 const canvas = document.querySelector("#map-canvas");
 const terrainSelect = document.querySelector("#terrain-select");
+const placementKind = document.querySelector("#placement-kind");
+const placementItem = document.querySelector("#placement-item");
 const history = new HistorialTerreno();
 const tileWidth = 64;
 const tileHeight = 32;
@@ -27,8 +30,12 @@ let exists = false;
 let dirty = false;
 let noticeTimer;
 let terrainIDs = [];
+let catalogs = { unidad: { completo: false, items: [] }, edificio: { completo: false, items: [] }, recurso: { completo: false, items: [] } };
 let paintTool = "paint";
 let isPainting = false;
+let placementMode = "";
+let selectedPlacement = null;
+let placementMessage = "";
 
 function showNotice(message, isError = false) {
   clearTimeout(noticeTimer);
@@ -92,6 +99,57 @@ async function loadTerrainCatalog() {
   renderTerrainOptions();
 }
 
+async function loadPlacementCatalogs() {
+  const names = { unidad: "unidades", edificio: "edificios", recurso: "recursos" };
+  await Promise.all(Object.entries(names).map(async ([kind, name]) => {
+    try {
+      const catalog = await api(`/api/catalogos/${name}`);
+      catalogs[kind] = {
+        completo: catalog.completo === true,
+        items: Array.isArray(catalog.items) ? catalog.items.filter((item) => typeof item.id === "string" && item.id.trim()) : [],
+      };
+    } catch {
+      catalogs[kind] = { completo: false, items: [] };
+    }
+  }));
+  const pending = Object.entries(names).filter(([kind]) => !catalogs[kind].completo || catalogs[kind].items.length === 0).map(([, name]) => name);
+  document.querySelector("#placement-catalog-status").textContent = pending.length
+    ? `Catálogos pendientes: ${pending.join(", ")}`
+    : "Catálogos disponibles";
+  renderPlacementControls();
+  if (current) render();
+}
+
+function renderPlacementControls() {
+  const kind = placementKind.value;
+  const catalog = catalogs[kind];
+  const oldValue = placementItem.value;
+  placementItem.replaceChildren();
+  const empty = document.createElement("option");
+  empty.value = "";
+  empty.textContent = catalog.items.length ? "Selecciona un ID…" : `Catálogo ${kind} pendiente`;
+  placementItem.append(empty);
+  for (const item of catalog.items) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.id;
+    placementItem.append(option);
+  }
+  placementItem.value = catalog.items.some((item) => item.id === oldValue) ? oldValue : "";
+  document.querySelector("#placement-player-wrap").hidden = kind === "recurso";
+  document.querySelector("#placement-quantity-wrap").hidden = kind !== "recurso";
+  const quantity = Number(document.querySelector("#placement-quantity").value);
+  const player = Number(document.querySelector("#placement-player").value);
+  const validInput = kind === "recurso" ? Number.isInteger(quantity) && quantity > 0 : Number.isInteger(player) && player > 0;
+  document.querySelector("#place-mode").disabled = !catalog.items.length || !placementItem.value || !validInput || !current;
+  document.querySelector("#place-mode").textContent = placementMode === "add" ? "Haz clic en el mapa…" : "Colocar en mapa";
+  const selected = getSelectedPlacement();
+  document.querySelector("#move-placement").disabled = !selected || placementMode === "add";
+  document.querySelector("#move-placement").textContent = placementMode === "move" ? "Haz clic en destino…" : "Mover seleccionado";
+  document.querySelector("#delete-placement").disabled = !selected || Boolean(placementMode);
+  document.querySelector("#placement-status").textContent = placementMessage;
+}
+
 function renderTerrainOptions() {
   const selected = terrainSelect.value;
   terrainSelect.replaceChildren();
@@ -140,6 +198,17 @@ function render() {
   document.querySelector("#undo-terrain").disabled = history.pasado.length === 0;
   document.querySelector("#redo-terrain").disabled = history.futuro.length === 0;
   drawMap();
+  renderPlacementList();
+  renderPlacementControls();
+  const errors = mapValidationErrors();
+  const status = document.querySelector("#placement-status");
+  if (errors.length) {
+    status.textContent = [...new Set(errors.map((error) => error.mensaje))].join(" ");
+    status.classList.add("invalid");
+  } else {
+    status.textContent = placementMessage;
+    status.classList.remove("invalid");
+  }
 }
 
 function colorForTerrain(id) {
@@ -183,10 +252,70 @@ function drawMap() {
       }
     }
   }
+  for (const [index, placement] of (current.colocacionesIniciales ?? []).entries()) {
+    const { x, y } = placement.posicion;
+    if (!current.terrenos[y] || x < 0 || x >= current.terrenos[y].length) continue;
+    const center = centroCasilla(x, y, originX, originY, tileWidth, tileHeight);
+    context.beginPath();
+    context.arc(center.x, center.y, 13, 0, Math.PI * 2);
+    context.fillStyle = placement.tipo === "unidad" ? "#315d82" : "#8a6930";
+    context.fill();
+    context.strokeStyle = selectedPlacement?.kind === "inicial" && selectedPlacement.index === index ? "#e39b2c" : "#fff";
+    context.lineWidth = 2;
+    context.stroke();
+    context.fillStyle = "#fff";
+    context.font = "bold 10px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(placement.tipo === "unidad" ? "U" : "E", center.x, center.y - 1);
+    context.font = "8px system-ui, sans-serif";
+    context.fillText(String(placement.jugador), center.x, center.y + 8);
+  }
+  for (let y = 0; y < (current.recursos ?? []).length; y++) {
+    for (let x = 0; x < (current.recursos[y] ?? []).length; x++) {
+      const resource = current.recursos[y][x];
+      if (!resource) continue;
+      const center = centroCasilla(x, y, originX, originY, tileWidth, tileHeight);
+      context.fillStyle = "#725d2f";
+      context.fillRect(center.x - 15, center.y + 8, 30, 13);
+      context.fillStyle = "#fff4d6";
+      context.font = "8px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(`${resource.tipo} ${resource.cantidad}`, center.x, center.y + 14, 29);
+      if (selectedPlacement?.kind === "recurso" && selectedPlacement.x === x && selectedPlacement.y === y) {
+        context.strokeStyle = "#e39b2c";
+        context.lineWidth = 2;
+        context.strokeRect(center.x - 16, center.y + 7, 32, 15);
+      }
+    }
+  }
 }
 
 function updateMapAtPointer(event) {
   if (!current) return;
+  const cell = pointerCell(event);
+  if (!cell) return;
+  const { x, y } = cell;
+  const rows = current.terrenos.length;
+  const columns = rows ? Math.max(...current.terrenos.map((row) => row.length)) : 0;
+  if (x >= columns || y >= rows || x >= current.terrenos[y].length) return;
+  const selected = terrainSelect.value || null;
+  if (paintTool === "fill") {
+    if (current.terrenos[y][x] === selected) return;
+    history.registrar(current);
+    rellenarRegion(current.terrenos, x, y, selected);
+  } else {
+    if (current.terrenos[y][x] === selected) return;
+    history.registrar(current);
+    pintarCasilla(current.terrenos, x, y, selected);
+  }
+  dirty = true;
+  render();
+}
+
+function pointerCell(event) {
+  if (!current) return null;
   const rect = canvas.getBoundingClientRect();
   const px = (event.clientX - rect.left) * canvas.width / rect.width;
   const py = (event.clientY - rect.top) * canvas.height / rect.height;
@@ -195,19 +324,145 @@ function updateMapAtPointer(event) {
   const originX = 30 + rows * tileWidth / 2;
   const originY = 30 + tileHeight / 2;
   const cell = casillaEnPunto(px, py, originX, originY, tileWidth, tileHeight);
-  if (!cell || cell.x >= columns || cell.y >= rows || cell.x >= current.terrenos[cell.y].length) return;
-  const selected = terrainSelect.value || null;
-  if (paintTool === "fill") {
-    if (current.terrenos[cell.y][cell.x] === selected) return;
-    history.registrar(current);
-    rellenarRegion(current.terrenos, cell.x, cell.y, selected);
-  } else {
-    if (current.terrenos[cell.y][cell.x] === selected) return;
-    history.registrar(current);
-    pintarCasilla(current.terrenos, cell.x, cell.y, selected);
+  return cell && cell.x < columns && cell.y < rows && cell.x < current.terrenos[cell.y].length ? cell : null;
+}
+
+function getSelectedPlacement() {
+  if (!current || !selectedPlacement) return null;
+  if (selectedPlacement.kind === "inicial") return current.colocacionesIniciales?.[selectedPlacement.index] ?? null;
+  return current.recursos?.[selectedPlacement.y]?.[selectedPlacement.x] ?? null;
+}
+
+function renderPlacementList() {
+  const container = document.querySelector("#placement-list");
+  container.replaceChildren();
+  if (!current) return;
+  for (const [index, placement] of (current.colocacionesIniciales ?? []).entries()) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-current", String(selectedPlacement?.kind === "inicial" && selectedPlacement.index === index));
+    button.textContent = `Jugador ${placement.jugador} · ${placement.tipo} ${placement.idCatalogo} · (${placement.posicion.x}, ${placement.posicion.y})`;
+    button.addEventListener("click", () => {
+      selectedPlacement = { kind: "inicial", index };
+      render();
+    });
+    item.append(button);
+    container.append(item);
   }
+  for (let y = 0; y < (current.recursos ?? []).length; y++) {
+    for (let x = 0; x < (current.recursos[y] ?? []).length; x++) {
+      const resource = current.recursos[y][x];
+      if (!resource) continue;
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-current", String(selectedPlacement?.kind === "recurso" && selectedPlacement.x === x && selectedPlacement.y === y));
+      button.textContent = `Recurso ${resource.tipo} × ${resource.cantidad} · (${x}, ${y})`;
+      button.addEventListener("click", () => {
+        selectedPlacement = { kind: "recurso", x, y };
+        render();
+      });
+      item.append(button);
+      container.append(item);
+    }
+  }
+}
+
+function mapValidationErrors() {
+  if (!current) return [];
+  const height = current.terrenos.length;
+  const width = height ? Math.max(...current.terrenos.map((row) => row.length)) : 0;
+  const errors = validarColocaciones(current.colocacionesIniciales ?? [], width, height, catalogs.edificio.items);
+  for (const [index, placement] of (current.colocacionesIniciales ?? []).entries()) {
+    const catalog = catalogs[placement.tipo === "unidad" ? "unidad" : "edificio"];
+    if (catalog.completo && !catalog.items.some((item) => item.id === placement.idCatalogo)) {
+      errors.push({ indice: index, mensaje: `El ID ${placement.idCatalogo} ya no está en el catálogo.` });
+    }
+  }
+  for (let y = 0; y < (current.recursos ?? []).length; y++) {
+    for (let x = 0; x < (current.recursos[y] ?? []).length; x++) {
+      const resource = current.recursos[y][x];
+      if (resource && catalogs.recurso.completo && !catalogs.recurso.items.some((item) => item.id === resource.tipo)) {
+        errors.push({ mensaje: `El recurso ${resource.tipo} en (${x}, ${y}) ya no está en el catálogo.` });
+      }
+    }
+  }
+  return errors;
+}
+
+function setPlacementMessage(message = "") {
+  placementMessage = message;
+  renderPlacementControls();
+  const errors = mapValidationErrors();
+  const status = document.querySelector("#placement-status");
+  if (errors.length) {
+    status.textContent = [...new Set(errors.map((error) => error.mensaje))].join(" ");
+    status.classList.add("invalid");
+  } else {
+    status.classList.remove("invalid");
+  }
+}
+
+function handlePlacementAtCell(cell) {
+  const { x, y } = cell;
+  const kind = placementKind.value;
+  if (placementMode === "move") {
+    if (selectedPlacement?.kind === "inicial") {
+      current.colocacionesIniciales = moverColocacion(current.colocacionesIniciales ?? [], selectedPlacement.index, x, y);
+    } else if (selectedPlacement?.kind === "recurso") {
+      const target = current.recursos[y]?.[x];
+      if (target && (selectedPlacement.x !== x || selectedPlacement.y !== y)) {
+        setPlacementMessage("La casilla destino ya tiene un recurso; elígela o elimínala antes de mover.");
+        return;
+      }
+      const resource = current.recursos[selectedPlacement.y][selectedPlacement.x];
+      current.recursos[selectedPlacement.y][selectedPlacement.x] = null;
+      current.recursos[y][x] = resource;
+      selectedPlacement = { kind: "recurso", x, y };
+    }
+    placementMode = "";
+    dirty = true;
+    placementMessage = "Colocación movida.";
+  } else if (placementMode === "add" && kind === "recurso") {
+    if (current.recursos[y]?.[x]) {
+      setPlacementMessage("La casilla ya contiene un recurso. Selecciónalo y elimínalo antes de reemplazarlo.");
+      return;
+    }
+    current.recursos[y][x] = { tipo: placementItem.value, cantidad: Number(document.querySelector("#placement-quantity").value) };
+    selectedPlacement = { kind: "recurso", x, y };
+    placementMode = "";
+    dirty = true;
+    placementMessage = "Recurso colocado.";
+  } else if (placementMode === "add") {
+    const player = Number(document.querySelector("#placement-player").value);
+    current.colocacionesIniciales ??= [];
+    const placement = crearColocacion(kind, placementItem.value, player, x, y);
+    if (!placement) {
+      setPlacementMessage("Elige un ID de catálogo y un número de jugador válido.");
+      return;
+    }
+    current.colocacionesIniciales.push(placement);
+    selectedPlacement = { kind: "inicial", index: current.colocacionesIniciales.length - 1 };
+    placementMode = "";
+    dirty = true;
+    placementMessage = "Colocación añadida.";
+  }
+  render();
+  setPlacementMessage(placementMessage);
+}
+
+function deleteSelectedPlacement() {
+  if (!getSelectedPlacement()) return;
+  if (selectedPlacement.kind === "inicial") {
+    current.colocacionesIniciales = eliminarColocacion(current.colocacionesIniciales, selectedPlacement.index);
+  } else {
+    current.recursos[selectedPlacement.y][selectedPlacement.x] = null;
+  }
+  selectedPlacement = null;
   dirty = true;
   render();
+  setPlacementMessage("Elemento eliminado.");
 }
 
 async function openMap(id) {
@@ -215,8 +470,11 @@ async function openMap(id) {
   try {
     const document = await api(`/api/mapas/${encodeURIComponent(id)}`);
     current = document;
+    current.recursos ??= redimensionarCuadricula([], Math.max(0, ...current.terrenos.map((row) => row.length)), current.terrenos.length);
     exists = true;
     dirty = false;
+    selectedPlacement = null;
+    placementMode = "";
     history.limpiar();
     setSizeInputs();
     render();
@@ -242,6 +500,8 @@ document.querySelector("#new-map").addEventListener("click", () => {
   };
   exists = false;
   dirty = false;
+  selectedPlacement = null;
+  placementMode = "";
   history.limpiar();
   setSizeInputs();
   render();
@@ -266,12 +526,41 @@ document.querySelector("#resize-grid").addEventListener("click", () => {
     showNotice("El nuevo tamaño dejaría colocaciones iniciales fuera del mapa.", true);
     return;
   }
+  const placementErrors = validarColocaciones(current.colocacionesIniciales ?? [], width, height, catalogs.edificio.items);
+  if (placementErrors.length) {
+    showNotice("El nuevo tamaño dejaría colocaciones o huellas fuera del mapa.", true);
+    return;
+  }
+  const hasCroppedResources = (current.recursos ?? []).some((row, y) => row.some((resource, x) => resource && (x >= width || y >= height)));
+  if (hasCroppedResources) {
+    showNotice("Mueve o elimina los recursos que quedarían fuera antes de reducir el mapa.", true);
+    return;
+  }
   history.registrar(current);
   current.terrenos = redimensionarCuadricula(current.terrenos, width, height);
   current.recursos = redimensionarCuadricula(current.recursos ?? [], width, height);
   dirty = true;
   render();
 });
+
+document.querySelector("#placement-kind").addEventListener("change", () => {
+  placementMode = "";
+  renderPlacementControls();
+});
+placementItem.addEventListener("change", renderPlacementControls);
+document.querySelector("#placement-player").addEventListener("input", renderPlacementControls);
+document.querySelector("#placement-quantity").addEventListener("input", renderPlacementControls);
+document.querySelector("#place-mode").addEventListener("click", () => {
+  if (!current || document.querySelector("#place-mode").disabled) return;
+  placementMode = placementMode === "add" ? "" : "add";
+  setPlacementMessage(placementMode ? "Haz clic en una casilla para colocar el elemento." : "");
+});
+document.querySelector("#move-placement").addEventListener("click", () => {
+  if (!getSelectedPlacement()) return;
+  placementMode = placementMode === "move" ? "" : "move";
+  setPlacementMessage(placementMode ? "Haz clic en una casilla destino para mover el elemento." : "");
+});
+document.querySelector("#delete-placement").addEventListener("click", deleteSelectedPlacement);
 
 document.querySelector("#paint-tool").addEventListener("click", (event) => {
   paintTool = "paint";
@@ -285,6 +574,11 @@ document.querySelector("#fill-tool").addEventListener("click", (event) => {
 });
 canvas.addEventListener("pointerdown", (event) => {
   if (!current || !current.terrenos.length) return;
+  if (placementMode) {
+    const cell = pointerCell(event);
+    if (cell) handlePlacementAtCell(cell);
+    return;
+  }
   if (paintTool === "paint") {
     isPainting = true;
     canvas.setPointerCapture(event.pointerId);
@@ -320,6 +614,12 @@ form.addEventListener("submit", async (event) => {
     showNotice("Define el tamaño de la cuadrícula antes de guardar.", true);
     return;
   }
+  const errors = mapValidationErrors();
+  if (errors.length) {
+    setPlacementMessage([...new Set(errors.map((error) => error.mensaje))].join(" "));
+    showNotice("Corrige las colocaciones señaladas antes de guardar.", true);
+    return;
+  }
   const currentWidth = Math.max(...current.terrenos.map((row) => row.length));
   if (Number(document.querySelector("#map-width").value) !== currentWidth || Number(document.querySelector("#map-height").value) !== current.terrenos.length) {
     showNotice("Pulsa «Aplicar tamaño» antes de guardar el nuevo tamaño.", true);
@@ -333,6 +633,7 @@ form.addEventListener("submit", async (event) => {
     });
     exists = true;
     dirty = false;
+    placementMode = "";
     render();
     await refreshList();
     showNotice("Mapa guardado en la biblioteca del proyecto.");
@@ -354,6 +655,8 @@ document.querySelector("#duplicate").addEventListener("click", async () => {
     current = copy;
     exists = true;
     dirty = false;
+    selectedPlacement = null;
+    placementMode = "";
     history.limpiar();
     render();
     await refreshList();
