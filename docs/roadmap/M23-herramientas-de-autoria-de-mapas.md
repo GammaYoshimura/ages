@@ -110,4 +110,13 @@ Formato elegido: `version: 1`; `metadatos` con `id`, `tipo` (`partida` o `histor
 
 ## Abierto al cierre
 
-_(se rellena al ejecutar el micromilestone de cierre)_
+- El propietario aún debe hacer la pasada visual en el navegador: crear, guardar, reabrir y exportar un mapa isométrico y un escenario de historia. Las pruebas automatizadas cubren la biblioteca HTTP, el JSON, la validación y las operaciones de grid/colocaciones; no sustituyen esa revisión visual.
+- Los catálogos `/data/terrenos.json`, `/data/recursos.json`, `/data/unidades.json` y `/data/edificios.json` siguen incompletos y sin IDs. La herramienta los señala y mantiene deshabilitada la selección correspondiente hasta que se incorporen datos del original.
+- No se definen objetivos ni progresión de campaña: faltan reglas documentadas para implementarlos.
+
+## Cierre M23.08
+
+- M23.01–M23.07 implementados y publicados en `main` en sus micromilestones.
+- El editor se sirve solo en loopback con `go run ./tools/editor-mapas`; no se desplegó en el dominio público.
+- Guardados y exportaciones pasan el esquema y las referencias de catálogo disponibles. Los escenarios de historia solo añaden metadatos documentados.
+- `scripts/ci.sh` en verde; la interacción visual por parte del propietario queda anotada arriba como pendiente.
